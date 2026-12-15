@@ -150,7 +150,26 @@ function localizationBlock(g) {
   if (g.uniprot_location) {
     rows.push(`<div class="row"><span class="srcname">UniProt location</span> &mdash; ${esc(g.uniprot_location)}</div>`);
   }
+  rows.push(`<div class="row"><span class="srcname">accession</span> &mdash; ${esc(g.uniprot_provenance || '')}</div>`);
+  if (g.aa_mismatch) {
+    rows.push(`<div class="row"><span class="srcname">length</span> &mdash; ${g.aa} aa in the lab gene table, ` +
+      `${g.aa_uniprot} aa in UniProt. The UniProt entry is the one shown and modelled here.</div>`);
+  }
   return { badges: badges.join(''), detail: rows.join('') };
+}
+
+function referenceBlock(g) {
+  if (!g.refs || !g.refs.length) {
+    return `<section class="refs"><h2>References</h2>
+      <p class="locdetail">No curated reference yet for this protein. The interaction rows above
+      carry their own sources.</p></section>`;
+  }
+  const items = g.refs.map((r) =>
+    `<li><a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">${esc(r.label)}</a>
+     &mdash; ${esc(r.note)}</li>`).join('');
+  return `<section class="refs"><h2>References</h2><ul class="reflist">${items}</ul>
+    <p class="locdetail">Every DOI here resolved through Crossref on ${esc(DB.verification?.date || '')};
+    none is retracted.</p></section>`;
 }
 
 function edgesFor(locus) {
@@ -246,6 +265,7 @@ function showGene(locus) {
   main.appendChild(frag);
   const live = $('.gene', main);
 
+  live.insertAdjacentHTML('beforeend', referenceBlock(g));
   renderSegLegend(live, g, 'segment');
   interactionTables(live, g);
   mountViewer(live, g);
@@ -299,7 +319,17 @@ function legend() {
     <table><thead><tr><th>source</th><th>kind</th><th>assay</th><th>origin</th><th>edges</th><th>reference</th></tr></thead>
     <tbody>${rows}</tbody></table>
     <p class="locdetail">Every interaction row carries the source it came from; nothing is merged across
-    sources. Structures are streamed live from the AlphaFold DB and are predictions, not experimental models.</p>
+    sources. Structures are AlphaFold predictions, not experimental models.</p>
+    <h2>Checks</h2>
+    <ul class="reflist">
+      <li>Accessions &mdash; ${esc(DB.verification?.accessions || '')}</li>
+      <li>References &mdash; ${esc(DB.verification?.dois || '')}</li>
+    </ul>
+    <h2>Reference list</h2>
+    <table><thead><tr><th>citation</th><th>journal</th><th>what it establishes here</th></tr></thead>
+    <tbody>${DB.references.map((c) => `<tr>
+      <td class="g"><a href="https://doi.org/${esc(c.doi)}" target="_blank" rel="noopener">${esc(c.label)}</a></td>
+      <td>${esc(c.journal || '')}</td><td>${esc(c.note)}</td></tr>`).join('')}</tbody></table>
     </section>`;
 }
 

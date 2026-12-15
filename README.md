@@ -18,7 +18,7 @@ deliberately out of v1.
 |---|---|
 | Gene identity, category, length | `pooled-af3-webapp` gene metadata |
 | SPR / SP aliases | `dual-tnseq-explorer` gene annotations |
-| UniProt accession | 28 from the Sham lab annotation, 27 resolved by exact sequence match against the D39 UniProt proteome in `pooled-af3-webapp` |
+| UniProt accession | all 55 matched on the SPD ordered-locus name carried in the UniProtKB entry itself (`data/spd_to_uniprot.json` maps all 1,910 D39 loci) |
 | Protein name, function, subcellular location, TRANSMEM / SIGNAL features | UniProtKB (CC BY 4.0) |
 | Structures | AlphaFold DB, model v6, bundled under `structures/` |
 | Interactions | see the table below |
@@ -89,11 +89,33 @@ Append an entry to `genes` in `data/core.json` with at least `locus`, `gene`, `c
 others, and set `pdb` to that path. The sidebar, search and interaction tables pick it up with
 no other change. New interaction rows go in `edges` with a `source` key that exists in `sources`.
 
+## References
+
+79 references across 29 of the 55 proteins, with a registry under `references` in
+`data/core.json`. Each is attached to the proteins it speaks to, with a line on what it
+establishes. All 32 DOIs resolved through Crossref on 2026-12-15 and none is retracted. The
+other 26 proteins, mostly the Mur and Dlt enzymes, carry no curated reference yet and say so on
+the page rather than borrowing one.
+
+## Verification, 2026-12-15
+
+Accessions were first resolved by exact sequence match against the D39 proteome, then checked
+against the ordered-locus name inside each UniProtKB entry. That check caught three that the
+sequence match had put on the wrong locus:
+
+| gene | SPD | was | is | why it mattered |
+|---|---|---|---|---|
+| divIC | SPD_0008 | A0A0H2ZQ84, 38 aa, "Uncharacterized protein" | A0A0H2ZNW1, 122 aa, "Septum formation initiator" | wrong protein and wrong topology |
+| ftsK | SPD_0774 | A0A0H2ZPE9, 283 aa, "Phosphosugar-binding transcriptional regulator" | A0A0H2ZQ12, 767 aa, "DNA translocase FtsK" | wrong protein |
+| ftsW | SPD_0952 | A0A0H2ZLZ1, 317 aa, "CAAX amino terminal protease family protein" | A0A0H2ZRW0, 409 aa, "Probable peptidoglycan glycosyltransferase FtsW" | wrong protein, and it is membrane rather than cytoplasmic |
+
+The sequences stored for those three genes in `pooled-af3-webapp/.../gene_metadata.json`
+therefore belong to other proteins, which is worth fixing at source: anything folded from that
+table for *divIC*, *ftsK* or *ftsW* was the wrong chain. `dacB` also differs in length
+(271 aa in that table, 238 in UniProt) without changing which protein it is.
+
 ## Caveats
 
-- `ftsK` (SPD_0774) is annotated in UniProt as a phosphosugar-binding transcriptional regulator,
-  which does not match the gene name; and `divIC` (SPD_0008) is a 38-residue entry with no
-  transmembrane feature, where the literature describes a single-pass protein. Both are shown as
-  UniProt has them, and both need checking against the D39 annotation.
 - Interaction tables show the 40 highest-scoring rows per source; *dltB* has 390 edges in total.
 - The AlphaFold models were fetched once and are pinned. Re-run the fetch to refresh them.
+- Septal localization is flagged only where UniProt records it. Absence is not evidence.
