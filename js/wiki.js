@@ -137,10 +137,12 @@ function localizationBlock(g) {
     const p = g.septal.pubmed.length
       ? ' ' + g.septal.pubmed.map((id) =>
           `<a href="https://pubmed.ncbi.nlm.nih.gov/${id}/" target="_blank" rel="noopener">${id}</a>`).join(' ')
-      : '';
+      : ' <span class="uncited" title="no citation recorded for this claim">uncited</span>';
     badges.push(`<span class="badge sept">septal / midcell${p}</span>`);
   }
-  if (!t.agree) badges.push('<span class="badge clash">sources disagree</span>');
+  // Only an actual disagreement counts. agree === null means there is just one
+  // annotation for this locus, which is not a clash.
+  if (t.agree === false) badges.push('<span class="badge clash">sources disagree</span>');
 
   const rows = [];
   rows.push(`<div class="row"><span class="srcname">UniProtKB</span> &mdash; ${esc(t.uniprot)}${

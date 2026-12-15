@@ -127,3 +127,5 @@ body.locked .wrap, body.locked .topright{visibility:hidden}
 .asnamed::before{content:"≡ "}
 .unverified{color:var(--accent-2);font-size:11px;border:1px solid var(--line);
   border-radius:4px;padding:1px 6px;margin-left:6px}
+.badge .uncited{background:none;border:none;padding:0;margin:0;color:var(--muted);
+  font-size:10px;font-style:italic;letter-spacing:.04em}

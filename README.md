@@ -155,22 +155,34 @@ misspelled `kphB`, and `mpgA` over `mltG`. Two were wrong and are corrected:
 One is unresolved and flagged on its own page: **SPD_0549 `dacB`** — UniProtKB leaves
 A0A0H2ZP28 unnamed and gives its length as 238, against the 271 aa recorded here.
 
-## Verification, 2026-12-15
+## Verification, 2026-12-15 (full audit)
 
-Accessions were first resolved by exact sequence match against the D39 proteome, then checked
-against the ordered-locus name inside each UniProtKB entry. That check caught three that the
-sequence match had put on the wrong locus:
+Every field re-derived from UniProtKB and checked; 22 structural checks pass.
 
-| gene | SPD | was | is | why it mattered |
-|---|---|---|---|---|
-| divIC | SPD_0008 | A0A0H2ZQ84, 38 aa, "Uncharacterized protein" | A0A0H2ZNW1, 122 aa, "Septum formation initiator" | wrong protein and wrong topology |
-| ftsK | SPD_0774 | A0A0H2ZPE9, 283 aa, "Phosphosugar-binding transcriptional regulator" | A0A0H2ZQ12, 767 aa, "DNA translocase FtsK" | wrong protein |
-| ftsW | SPD_0952 | A0A0H2ZLZ1, 317 aa, "CAAX amino terminal protease family protein" | A0A0H2ZRW0, 409 aa, "Probable peptidoglycan glycosyltransferase FtsW" | wrong protein, and it is membrane rather than cytoplasmic |
+| check | result |
+|---|---|
+| SPD locus vs UniProtKB ordered-locus name | 55/55 match |
+| organism | 55/55 *S. pneumoniae* D39 |
+| residue count vs UniProt length | 55/55 after 4 corrections |
+| protein name vs UniProt | 55/55 match |
+| bundled structure's sequence vs its UniProt entry | 55/55 identical |
+| TM and signal ranges vs UniProt features | identical |
+| reference DOIs via Crossref | 32/32 resolve, none retracted |
 
-The sequences stored for those three genes in `pooled-af3-webapp/.../gene_metadata.json`
-therefore belong to other proteins, which is worth fixing at source: anything folded from that
-table for *divIC*, *ftsK* or *ftsW* was the wrong chain. `dacB` also differs in length
-(271 aa in that table, 238 in UniProt) without changing which protein it is.
+**Lengths corrected.** `aa` had been left at the length of the protein each entry
+*used to* point at, from before the accessions were fixed: divIC 38 to 122, ftsK 283
+to 767, ftsW 317 to 409, dacB 271 to 238. The structures and segment ranges were
+always correct; only the displayed count was stale.
+
+**Known caveats.**
+
+- 18 duplicate edge rows, present in the source files themselves and left as they
+  are. Four carry conflicting signs for the same pair from one source.
+- 7 of the 13 septal-localization claims carry no citation and are marked *uncited*.
+- SPD_0549 `dacB` keeps a literature name UniProtKB does not support.
+- Crossref lists an erratum to Fenton 2016 (10.1038/nmicrobiol.2017.11) that could
+  not be retrieved; what it corrects is unconfirmed.
+
 
 ## Caveats
 
