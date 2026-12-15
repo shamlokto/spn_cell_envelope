@@ -123,3 +123,7 @@ body.locked .wrap, body.locked .topright{visibility:hidden}
 .btn.primary{padding:8px 16px;font-size:13px;border-color:var(--accent);color:var(--accent)}
 .gatebox.busy .btn.primary{opacity:.5;pointer-events:none}
 .gatenote{margin:12px 0 0;min-height:1.2em;font-size:12.5px;color:var(--accent-2)}
+.asnamed{color:var(--muted);font-size:11px;font-style:italic}
+.asnamed::before{content:"≡ "}
+.unverified{color:var(--accent-2);font-size:11px;border:1px solid var(--line);
+  border-radius:4px;padding:1px 6px;margin-left:6px}

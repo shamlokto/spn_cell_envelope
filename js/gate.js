@@ -12,7 +12,7 @@
 // gate would stop nobody. Here the payload itself is AES-256-GCM ciphertext:
 // without the password the file is noise. See tools/crypt.mjs for the writer.
 
-const PAYLOAD = 'data/core.enc.json.json';
+const PAYLOAD = 'data/core.enc.json';
 const REMEMBER = 'spn-cell-envelope-key';
 
 const normalize = (s) => s.trim().toLowerCase().replace(/\s+/g, '');

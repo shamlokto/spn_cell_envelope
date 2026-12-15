@@ -22,7 +22,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { pbkdf2Sync, randomBytes, createCipheriv, createDecipheriv } from 'node:crypto';
 
 const ITERATIONS = 250000;
-const DEFAULT_PASSWORD = 'the fundamentals';
+const DEFAULT_PASSWORD = 'BCEAD';
 
 const normalize = (s) => s.trim().toLowerCase().replace(/\s+/g, '');
 const keyFrom = (password, salt) =>

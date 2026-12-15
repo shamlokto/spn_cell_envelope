@@ -131,6 +131,30 @@ establishes. All 32 DOIs resolved through Crossref on 2026-12-15 and none is ret
 other 26 proteins, mostly the Mur and Dlt enzymes, carry no curated reference yet and say so on
 the page rather than borrowing one.
 
+## Gene names
+
+Each source table carries its own vintage of gene naming, and two of them
+(RB-TnSeq, dual CRISPRi-seq) carry no gene names at all. Interaction tables
+therefore display **this wiki's** name for any partner it has a record for, so one
+protein reads the same on every page; where the source table called it something
+else, that label is shown beside it in italics. The underlying `ga`/`gb` fields in
+`data/core.json` keep each source's own wording untouched.
+
+All 55 names were compared with the UniProtKB entry for their accession on
+2026-12-15. 35 agree outright. 18 are literature names where UniProtKB carries
+only a bare locus tag or a legacy name, and are kept deliberately — `pbp2x` over
+`pbpX`, `pbp2b` over `penA`, `murZ` over `murA-2`, `khpB` over UniProt's
+misspelled `kphB`, and `mpgA` over `mltG`. Two were wrong and are corrected:
+
+- **SPD_0767 `dacA` → `dacC`.** The accession and protein name were right; the
+  label was not. In D39 `dacA` names the diadenylate cyclase A0A0H2ZPG9 at SPD_1392.
+- **SPD_0912 `pmp23` → `mpgB`,** renamed in Taguchi et al. 2021
+  ([10.1073/pnas.2103740118](https://doi.org/10.1073/pnas.2103740118)), the same
+  paper that named MpgA. UniProtKB still lists `pvaA`. Both old names are kept as aliases.
+
+One is unresolved and flagged on its own page: **SPD_0549 `dacB`** — UniProtKB leaves
+A0A0H2ZP28 unnamed and gives its length as 238, against the 271 aa recorded here.
+
 ## Verification, 2026-12-15
 
 Accessions were first resolved by exact sequence match against the D39 proteome, then checked

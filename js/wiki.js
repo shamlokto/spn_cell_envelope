@@ -205,12 +205,20 @@ function interactionTables(root, g) {
         (parseFloat(y.score) || 0) - (parseFloat(x.score) || 0));
       const CAP = 40;
       const body = rows.slice(0, CAP).map((e) => {
+        // Each source table carries its own vintage of gene naming, and two of them
+        // carry none at all. Where this wiki has a record for the partner locus, its
+        // name wins, so one protein reads the same on every page. The source's own
+        // label is kept beside it whenever the two differ, so nothing is lost.
         const known = DB.genes[e.partner];
+        const canonical = known ? known.gene : (e.pg && e.pg !== e.partner ? e.pg : e.partner);
         const name = known
-          ? `<a href="#${encodeURIComponent(known.gene)}">${esc(e.pg || e.partner)}</a>`
-          : esc(e.pg || e.partner);
+          ? `<a href="#${encodeURIComponent(known.gene)}">${esc(canonical)}</a>`
+          : esc(canonical);
+        const asNamed = (e.pg && e.pg !== e.partner && e.pg !== canonical)
+          ? ` <span class="asnamed" title="as named in ${esc(e.source)}">${esc(e.pg)}</span>`
+          : '';
         return `<tr>
-          <td class="g">${name}</td>
+          <td class="g">${name}${asNamed}</td>
           <td class="src">${esc(e.partner)}</td>
           <td class="sign-${esc(e.sign)}">${esc(e.sign || '')}</td>
           <td>${e.score != null ? esc(e.score) : ''}</td>
@@ -247,7 +255,9 @@ function showGene(locus) {
   $('.glocus', root).innerHTML = esc(g.locus) +
     (g.aliases.length ? ` &middot; ${g.aliases.map(esc).join(' &middot; ')}` : '') +
     ` &middot; ${g.aa} aa &middot; <a href="https://www.uniprot.org/uniprotkb/${esc(g.uniprot)}" target="_blank" rel="noopener">${esc(g.uniprot)}</a>`;
-  $('.pname', root).textContent = g.protein_name || g.description || '';
+  $('.pname', root).innerHTML = esc(g.protein_name || g.description || '')
+    + (g.name_unverified ? '<span class="unverified" title="see the note below">name unverified</span>' : '')
+    + (g.name_provenance ? `<div class="locdetail">${esc(g.name_provenance)}</div>` : '');
 
   const loc = localizationBlock(g);
   $('.badges', root).innerHTML = `<span class="badge">${esc(CAT_LABEL[g.category] || g.category)}</span>` + loc.badges;
