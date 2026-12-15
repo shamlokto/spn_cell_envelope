@@ -1,0 +1,325 @@
+// Pneumococcal cell wall wiki.
+// Data: shamlokto/pneumo-gi-db + shamlokto/dual-tnseq-explorer + shamlokto/pooled-af3-webapp,
+// annotated against UniProtKB. Structures streamed from the AlphaFold DB.
+
+const SEG_COL = {
+  cytoplasmic: '#5b8ff9', tm: '#ffc46b', extracytoplasmic: '#7fd4a8', signal: '#d98adf',
+};
+const SEG_LABEL = {
+  cytoplasmic: 'cytoplasmic', tm: 'transmembrane',
+  extracytoplasmic: 'extracytoplasmic', signal: 'signal peptide',
+};
+const CAT_ORDER = ['divisome', 'elongasome', 'PBP', 'PG_synthesis', 'PG_modification', 'hydrolase'];
+const CAT_LABEL = {
+  divisome: 'Divisome', elongasome: 'Elongasome', PBP: 'Penicillin-binding proteins',
+  PG_synthesis: 'PG precursor synthesis', PG_modification: 'PG modification', hydrolase: 'PG hydrolases',
+};
+// Source order: this lab's own data first, then external screens, then computational.
+const SRC_ORDER = ['Sup-seq', 'Dual Tn-seq (strict)', 'Dual Tn-seq',
+                   'Dual CRISPRi-seq (Veening)', 'RB-TnSeq', 'STRING'];
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) =>
+  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+let DB = null, VIEW = null, CURRENT = null;
+
+// ---------------------------------------------------------------- structures
+function plddtColor(b) {
+  if (b >= 90) return '#2f6fd0';
+  if (b >= 70) return '#56b0e6';
+  if (b >= 50) return '#f5d94e';
+  return '#f08a3c';
+}
+
+async function fetchStructure(gene) {
+  // Prefer the copy bundled in this repo, so the wiki works offline and needs no
+  // call out per page view. Fall back to the AlphaFold DB if a file is missing.
+  if (gene.pdb) {
+    try {
+      const r = await fetch(gene.pdb);
+      if (r.ok) return { text: await r.text(), url: gene.pdb, local: true };
+    } catch (e) { /* fall through to the live database */ }
+  }
+  for (const v of ['v6', 'v5', 'v4']) {
+    const url = `https://alphafold.ebi.ac.uk/files/AF-${gene.uniprot}-F1-model_${v}.pdb`;
+    try {
+      const r = await fetch(url);
+      if (r.ok) return { text: await r.text(), url, local: false };
+    } catch (e) { /* try the next version */ }
+  }
+  return null;
+}
+
+function styleViewer(gene, opts) {
+  if (!VIEW) return;
+  VIEW.removeAllSurfaces();
+  VIEW.setStyle({}, {});
+  const op = opts.opacity;
+
+  if (opts.mode === 'plddt') {
+    if (opts.cartoon) VIEW.setStyle({}, { cartoon: { colorfunc: (a) => plddtColor(a.b) } });
+    if (op > 0) VIEW.addSurface($3Dmol.SurfaceType.VDW,
+      { opacity: op, colorfunc: (a) => plddtColor(a.b) });
+  } else {
+    for (const s of gene.segments) {
+      const sel = { resi: `${s.start}-${s.end}` };
+      const col = SEG_COL[s.kind] || '#8b93a3';
+      if (opts.cartoon) VIEW.setStyle(sel, { cartoon: { color: col } });
+      if (op > 0) VIEW.addSurface($3Dmol.SurfaceType.VDW, { opacity: op, color: col }, sel);
+    }
+  }
+  VIEW.render();
+}
+
+async function mountViewer(root, gene) {
+  const box = $('.viewer', root), status = $('.vstatus', root);
+  if (VIEW) { try { VIEW.clear(); } catch (e) {} VIEW = null; }
+  if (typeof $3Dmol === 'undefined') { status.textContent = '3Dmol.js did not load'; return; }
+
+  status.textContent = `loading AF-${gene.uniprot}…`;
+  const got = await fetchStructure(gene);
+  if (!got) { status.textContent = `no AlphaFold model found for ${gene.uniprot}`; return; }
+
+  VIEW = $3Dmol.createViewer(box, { backgroundColor: '#171a21' });
+  VIEW.addModel(got.text, 'pdb');
+
+  const opts = {
+    opacity: $('.opac', root).valueAsNumber / 100,
+    cartoon: $('.chk-cartoon', root).checked,
+    mode: 'segment',
+  };
+  const redraw = () => styleViewer(gene, opts);
+
+  styleViewer(gene, opts);
+  VIEW.zoomTo();
+  VIEW.render();
+  status.textContent = '';
+
+  $('.opac', root).oninput = (e) => { opts.opacity = e.target.valueAsNumber / 100; redraw(); };
+  $('.chk-cartoon', root).onchange = (e) => { opts.cartoon = e.target.checked; redraw(); };
+  $('.chk-spin', root).onchange = (e) => { VIEW.spin(e.target.checked ? 'y' : false); };
+  root.querySelectorAll('.mode').forEach((b) => {
+    b.onclick = () => {
+      root.querySelectorAll('.mode').forEach((o) => o.classList.toggle('on', o === b));
+      opts.mode = b.dataset.mode;
+      redraw();
+      renderSegLegend(root, gene, opts.mode);
+    };
+  });
+}
+
+function renderSegLegend(root, gene, mode) {
+  const el = $('.seglegend', root);
+  if (mode === 'plddt') {
+    el.innerHTML = [[90, 'very high (≥90)'], [70, 'confident (70–90)'],
+                    [50, 'low (50–70)'], [0, 'very low (&lt;50)']]
+      .map(([b, t]) => `<span><i class="sw" style="background:${plddtColor(b)}"></i>${t}</span>`)
+      .join('') + '<span>pLDDT from the model B-factor column.</span>';
+    return;
+  }
+  const kinds = [...new Set(gene.segments.map((s) => s.kind))];
+  el.innerHTML = kinds.map((k) => {
+    const rs = gene.segments.filter((s) => s.kind === k)
+      .map((s) => `${s.start}–${s.end}`).join(', ');
+    return `<span><i class="sw" style="background:${SEG_COL[k]}"></i>${SEG_LABEL[k]} ${rs}</span>`;
+  }).join('') + '<span>Segments from UniProtKB TRANSMEM / SIGNAL features.</span>';
+}
+
+// ---------------------------------------------------------------- gene page
+function localizationBlock(g) {
+  const t = g.topology;
+  const badges = [];
+  badges.push(`<span class="badge topo">${esc(t.uniprot)}${t.n_tm ? ` &middot; ${t.n_tm} TM` : ''}</span>`);
+  if (g.septal.reported) {
+    const p = g.septal.pubmed.length
+      ? ' ' + g.septal.pubmed.map((id) =>
+          `<a href="https://pubmed.ncbi.nlm.nih.gov/${id}/" target="_blank" rel="noopener">${id}</a>`).join(' ')
+      : '';
+    badges.push(`<span class="badge sept">septal / midcell${p}</span>`);
+  }
+  if (!t.agree) badges.push('<span class="badge clash">sources disagree</span>');
+
+  const rows = [];
+  rows.push(`<div class="row"><span class="srcname">UniProtKB</span> &mdash; ${esc(t.uniprot)}${
+    t.n_tm ? `, ${t.n_tm} transmembrane segment${t.n_tm > 1 ? 's' : ''}` : ''}</div>`);
+  if (t.sham_lab) {
+    rows.push(`<div class="row"><span class="srcname">Sham lab annotation</span> &mdash; ${
+      esc(t.sham_lab)} <span class="src">(${esc(t.sham_lab_raw)})</span></div>`);
+  }
+  if (g.uniprot_location) {
+    rows.push(`<div class="row"><span class="srcname">UniProt location</span> &mdash; ${esc(g.uniprot_location)}</div>`);
+  }
+  return { badges: badges.join(''), detail: rows.join('') };
+}
+
+function edgesFor(locus) {
+  const out = [];
+  for (const e of DB.edges) {
+    if (e.a === locus) out.push({ ...e, partner: e.b, pg: e.gb });
+    else if (e.b === locus) out.push({ ...e, partner: e.a, pg: e.ga });
+  }
+  return out;
+}
+
+function interactionTables(root, g) {
+  const all = edgesFor(g.locus);
+  const bySrc = new Map();
+  for (const e of all) {
+    if (!bySrc.has(e.source)) bySrc.set(e.source, []);
+    bySrc.get(e.source).push(e);
+  }
+  const srcs = SRC_ORDER.filter((s) => bySrc.has(s));
+
+  $('.srcfilter', root).innerHTML = srcs.map((s) =>
+    `<button class="btn src on" data-src="${esc(s)}">${esc(s)} <span class="n">${bySrc.get(s).length}</span></button>`
+  ).join('') || '<span class="locdetail">No interactions recorded for this gene.</span>';
+
+  const host = $('.itables', root);
+  const draw = () => {
+    const on = new Set([...root.querySelectorAll('.src.on')].map((b) => b.dataset.src));
+    host.innerHTML = srcs.filter((s) => on.has(s)).map((s) => {
+      const meta = DB.sources[s] || {};
+      const rows = bySrc.get(s).slice().sort((x, y) =>
+        (parseFloat(y.score) || 0) - (parseFloat(x.score) || 0));
+      const CAP = 40;
+      const body = rows.slice(0, CAP).map((e) => {
+        const known = DB.genes[e.partner];
+        const name = known
+          ? `<a href="#${encodeURIComponent(known.gene)}">${esc(e.pg || e.partner)}</a>`
+          : esc(e.pg || e.partner);
+        return `<tr>
+          <td class="g">${name}</td>
+          <td class="src">${esc(e.partner)}</td>
+          <td class="sign-${esc(e.sign)}">${esc(e.sign || '')}</td>
+          <td>${e.score != null ? esc(e.score) : ''}</td>
+          <td>${esc(e.validation || '')}</td>
+          <td>${e.query ? `query ${esc(e.query)}${e.polarity ? `, ${esc(e.polarity)}` : ''}` : ''}</td>
+        </tr>`;
+      }).join('');
+      const more = rows.length > CAP
+        ? `<p class="more locdetail">Showing the ${CAP} highest-scoring of ${rows.length}.</p>` : '';
+      return `<div class="itable">
+        <h3>${esc(s)}</h3>
+        <p class="meta">${esc(meta.kind || '')}${meta.assay ? ' &middot; ' + esc(meta.assay) : ''}${
+          meta.doi ? ` &middot; <a href="https://doi.org/${esc(meta.doi)}" target="_blank" rel="noopener">${esc(meta.ref)}</a>`
+                   : (meta.ref ? ' &middot; ' + esc(meta.ref) : '')}</p>
+        <table><thead><tr><th>partner</th><th>locus</th><th>sign</th><th>score</th><th>validation</th><th>note</th></tr></thead>
+        <tbody>${body}</tbody></table>${more}
+      </div>`;
+    }).join('');
+  };
+  root.querySelectorAll('.src').forEach((b) => {
+    b.onclick = () => { b.classList.toggle('on'); draw(); };
+  });
+  draw();
+}
+
+function showGene(locus) {
+  const g = DB.genes[locus];
+  if (!g) return;
+  CURRENT = locus;
+  const frag = $('#tpl-gene').content.cloneNode(true);
+  const root = frag.querySelector('.gene');
+
+  $('.gname', root).textContent = g.gene;
+  $('.glocus', root).innerHTML = esc(g.locus) +
+    (g.aliases.length ? ` &middot; ${g.aliases.map(esc).join(' &middot; ')}` : '') +
+    ` &middot; ${g.aa} aa &middot; <a href="https://www.uniprot.org/uniprotkb/${esc(g.uniprot)}" target="_blank" rel="noopener">${esc(g.uniprot)}</a>`;
+  $('.pname', root).textContent = g.protein_name || g.description || '';
+
+  const loc = localizationBlock(g);
+  $('.badges', root).innerHTML = `<span class="badge">${esc(CAT_LABEL[g.category] || g.category)}</span>` + loc.badges;
+  $('.locdetail', root).innerHTML = loc.detail;
+
+  $('.afdb', root).href = g.afdb_entry;
+
+  if (g.function) {
+    const p = document.createElement('p');
+    p.className = 'fn locdetail';
+    p.textContent = g.function;
+    $('.loc', root).appendChild(p);
+  }
+
+  const main = $('#main');
+  main.innerHTML = '';
+  main.appendChild(frag);
+  const live = $('.gene', main);
+
+  renderSegLegend(live, g, 'segment');
+  interactionTables(live, g);
+  mountViewer(live, g);
+
+  document.querySelectorAll('.side a').forEach((a) =>
+    a.classList.toggle('on', a.dataset.locus === locus));
+  window.scrollTo({ top: 0, behavior: 'instant' });
+}
+
+// ---------------------------------------------------------------- sidebar
+function buildSide(filter = '') {
+  const f = filter.trim().toLowerCase();
+  const match = (g) => !f || g.gene.toLowerCase().includes(f) ||
+    g.locus.toLowerCase().includes(f) || g.aliases.some((a) => a.toLowerCase().includes(f)) ||
+    (g.protein_name || '').toLowerCase().includes(f);
+
+  const counts = new Map();
+  for (const e of DB.edges) for (const k of ['a', 'b']) {
+    if (DB.genes[e[k]]) counts.set(e[k], (counts.get(e[k]) || 0) + 1);
+  }
+
+  const html = CAT_ORDER.map((cat) => {
+    const gs = Object.values(DB.genes).filter((g) => g.category === cat && match(g))
+      .sort((a, b) => a.gene.localeCompare(b.gene));
+    if (!gs.length) return '';
+    return `<div class="cat">${esc(CAT_LABEL[cat])}</div>` + gs.map((g) =>
+      `<a href="#${encodeURIComponent(g.gene)}" data-locus="${esc(g.locus)}">
+         <span>${esc(g.gene)}</span><span class="n">${counts.get(g.locus) || 0}</span></a>`).join('');
+  }).join('');
+  $('#side').innerHTML = html || '<p class="status">no match</p>';
+  document.querySelectorAll('.side a').forEach((a) =>
+    a.classList.toggle('on', a.dataset.locus === CURRENT));
+}
+
+function fromHash() {
+  const want = decodeURIComponent(location.hash.slice(1));
+  if (!want) return null;
+  return Object.values(DB.genes).find((g) =>
+    g.gene.toLowerCase() === want.toLowerCase() || g.locus.toLowerCase() === want.toLowerCase());
+}
+
+function legend() {
+  const rows = SRC_ORDER.filter((s) => DB.sources[s]).map((s) => {
+    const m = DB.sources[s];
+    const n = DB.edges.filter((e) => e.source === s).length;
+    return `<tr><td class="g">${esc(s)}</td><td>${esc(m.kind)}</td><td>${esc(m.assay)}</td>
+      <td>${esc(m.origin)}</td><td>${n}</td>
+      <td>${m.doi ? `<a href="https://doi.org/${esc(m.doi)}" target="_blank" rel="noopener">${esc(m.ref)}</a>` : esc(m.ref || '')}</td></tr>`;
+  }).join('');
+  return `<section id="legend"><h2>Interaction sources</h2>
+    <table><thead><tr><th>source</th><th>kind</th><th>assay</th><th>origin</th><th>edges</th><th>reference</th></tr></thead>
+    <tbody>${rows}</tbody></table>
+    <p class="locdetail">Every interaction row carries the source it came from; nothing is merged across
+    sources. Structures are streamed live from the AlphaFold DB and are predictions, not experimental models.</p>
+    </section>`;
+}
+
+(async function init() {
+  try {
+    DB = await (await fetch('data/core.json')).json();
+  } catch (e) {
+    $('#status').textContent = 'could not load data/core.json';
+    return;
+  }
+  buildSide();
+  const first = fromHash() || DB.genes[Object.keys(DB.genes).find((k) => DB.genes[k].gene === 'ftsZ')]
+    || Object.values(DB.genes)[0];
+  showGene(first.locus);
+  document.body.insertAdjacentHTML('beforeend', '');
+  $('#main').insertAdjacentHTML('beforeend', legend());
+
+  $('#search').addEventListener('input', (e) => buildSide(e.target.value));
+  window.addEventListener('hashchange', () => {
+    const g = fromHash();
+    if (g && g.locus !== CURRENT) { showGene(g.locus); $('#main').insertAdjacentHTML('beforeend', legend()); }
+  });
+})();
