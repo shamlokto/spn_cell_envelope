@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pneumococcal cell wall wiki</title>
+<meta name="claude:search" content="An internal reference wiki for the 55 proteins of cell division, cell elongation and peptidoglycan synthesis in Streptococcus pneumoniae D39. Each protein has a rotatable AlphaFold structure coloured by cytoplasmic, transmembrane and extracytoplasmic segment, its subcellular localization, and tables of protein-protein and genetic interactions labelled with the source each came from. Resembles a protein database entry page or a lab handbook.">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://cdn.jsdelivr.net/npm/3dmol@2/build/3Dmol-min.js"></script>
+</head>
+<body class="locked">
+
+<div class="gate" id="gate" hidden>
+  <form class="gatebox" id="gateform">
+    <h1>Pneumococcal cell envelope</h1>
+    <p class="gateblurb">An internal working reference. Some of what it asserts has not been
+      verified against a primary source yet, so it is kept behind a password rather than
+      left where it can be cited by mistake.</p>
+    <label for="gatepw">Password</label>
+    <input id="gatepw" type="password" autocomplete="current-password" spellcheck="false">
+    <button class="btn primary" type="submit">Open</button>
+    <p class="gatenote" id="gatenote"></p>
+  </form>
+</div>
+
+<header class="top">
+  <div class="brand">
+    <span class="logo">PNEUMO</span>
+    <span class="sub">cell division &middot; elongation &middot; peptidoglycan synthesis</span>
+  </div>
+  <div class="topright">
+    <input id="search" type="search" placeholder="gene, locus or alias" autocomplete="off" spellcheck="false">
+    <a class="btn" href="#legend">Sources</a>
+  </div>
+</header>
+
+<div class="wrap">
+  <nav class="side" id="side"></nav>
+  <main id="main">
+    <p class="status" id="status">Loading&hellip;</p>
+  </main>
+</div>
+
+<template id="tpl-gene">
+  <article class="gene">
+    <h1><span class="gname"></span> <span class="glocus"></span></h1>
+    <p class="pname"></p>
+
+    <section class="loc">
+      <h2>Localization</h2>
+      <div class="badges"></div>
+      <div class="locdetail"></div>
+    </section>
+
+    <section class="struct">
+      <h2>Structure</h2>
+      <div class="viewerbox">
+        <div class="viewer"></div>
+        <div class="vstatus">loading structure&hellip;</div>
+      </div>
+      <div class="vcontrols">
+        <label>surface <input class="opac" type="range" min="0" max="100" value="55"></label>
+        <label><input class="chk-cartoon" type="checkbox" checked> backbone</label>
+        <label><input class="chk-spin" type="checkbox"> spin</label>
+        <span class="vmode">
+          <button class="btn mode on" data-mode="segment">by segment</button><button class="btn mode" data-mode="plddt">by pLDDT</button>
+        </span>
+        <a class="btn afdb" target="_blank" rel="noopener">AFDB entry</a>
+      </div>
+      <div class="seglegend"></div>
+    </section>
+
+    <section class="inter">
+      <h2>Interactions</h2>
+      <div class="srcfilter"></div>
+      <div class="itables"></div>
+    </section>
+  </article>
+</template>
+
+<script type="module" src="js/wiki.js"></script>
+</body>
+</html>
