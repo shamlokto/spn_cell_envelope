@@ -162,6 +162,37 @@ function localizationBlock(g) {
   return { badges: badges.join(''), detail: rows.join('') };
 }
 
+// Which complexes this protein sits in, and what each one does. The membership
+// and the descriptions come from one review; the source is named on every card
+// so it is clear this layer is one group's synthesis, not a per-protein finding.
+function complexBlock(g) {
+  const ids = g.complexes || [];
+  if (!ids.length) return '';
+  const cards = ids.map((id) => {
+    const c = DB.complexes[id];
+    if (!c) return '';
+    const others = c.member_loci.map((l) => {
+      const m = DB.genes[l];
+      const me = l === g.locus;
+      const name = m ? m.gene : l;
+      return me
+        ? `<span class="cmem self">${esc(name)}</span>`
+        : `<a class="cmem" href="#${encodeURIComponent(name)}">${esc(name)}</a>`;
+    }).join('');
+    const absent = (c.members_absent || []).map((n) =>
+      `<span class="cmem absent" title="discussed in the review, not yet a page here">${esc(n)}</span>`).join('');
+    return `<div class="cplx">
+      <div class="chead"><span class="cname">${esc(c.name)}</span>${
+        c.aka ? `<span class="caka">${esc(c.aka)}</span>` : ''}<span class="cstage">${esc(c.stage)}</span></div>
+      <div class="cmems">${others}${absent}</div>
+      <p class="cdoes">${esc(c.does)}</p>
+      <p class="cdetail">${esc(c.detail)}</p>
+      <div class="csrc">after ${esc(c.source)} &middot; <a href="https://doi.org/${esc(c.doi)}" target="_blank" rel="noopener">${esc(c.doi)}</a></div>
+    </div>`;
+  }).join('');
+  return `<section class="complexes"><h2>Complexes</h2>${cards}</section>`;
+}
+
 function referenceBlock(g) {
   if (!g.refs || !g.refs.length) {
     return `<section class="refs"><h2>References</h2>
@@ -279,6 +310,7 @@ function showGene(locus) {
   main.appendChild(frag);
   const live = $('.gene', main);
 
+  live.insertAdjacentHTML('beforeend', complexBlock(g));
   live.insertAdjacentHTML('beforeend', referenceBlock(g));
   renderSegLegend(live, g, 'segment');
   interactionTables(live, g);

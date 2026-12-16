@@ -131,6 +131,19 @@ establishes. All 32 DOIs resolved through Crossref on 2026-12-15 and none is ret
 other 26 proteins, mostly the Mur and Dlt enzymes, carry no curated reference yet and say so on
 the page rather than borrowing one.
 
+## Complexes
+
+Nine complexes are recorded, with membership and function taken from Briggs, Bruce,
+Naskar, Winkler & Roper 2021, *The Pneumococcal Divisome*
+([10.3389/fmicb.2021.737396](https://doi.org/10.3389/fmicb.2021.737396)). Each card
+names that source, because this layer is one group's synthesis rather than a
+per-protein result: FtsZ ring, DivIB-DivIC-FtsL (the FtsQLB homolog), FtsW-PBP2x,
+RodA-PBP2b, the Rod complex, FtsEX-PcsB, CozE-PBP1a, MacP-PBP2a and GpsB-PBP2a.
+Descriptions are paraphrased, not quoted.
+
+MacP, StkP and CcrZ are discussed in that review but have no page here yet; where a
+complex has such a member it is shown greyed out rather than omitted.
+
 ## Gene names
 
 Each source table carries its own vintage of gene naming, and two of them
