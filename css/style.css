@@ -204,3 +204,8 @@ a.cname:hover{text-decoration:underline}
 .extrow a:hover{border-color:var(--accent);color:var(--accent)}
 .revsrc{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
 .revsrc:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0}
+.interactions .imeta{color:var(--muted);font-size:13px;margin:0 0 14px;max-width:62ch}
+.ixn{border-left:2px solid var(--line);padding-left:12px;margin-bottom:16px}
+.ixn h3{margin:0 0 2px;font-size:15px}
+.ipart{color:var(--muted);font-size:13px;margin-bottom:6px}
+.idetail{color:var(--muted)}

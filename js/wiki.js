@@ -414,6 +414,23 @@ function reviewBlock(g) {
 // Which complexes this protein sits in, and what each one does. The membership
 // and the descriptions come from one review; the source is named on every card
 // so it is clear this layer is one group's synthesis, not a per-protein finding.
+function interactionsBlock(g) {
+  const xs = g.interactions || [];
+  if (!xs.length) return '';
+  return `<section class="interactions"><h2>Documented interactions</h2>
+    <p class="imeta">Reported in the literature. These are not shown as complexes here, because no structural
+    model of them reached the confidence threshold this wiki applies; a low score is not evidence against an
+    interaction, and the work cited below stands on its own.</p>
+    ${xs.map((x) => `<div class="ixn">
+      <h3>${esc(x.complex_name)}</h3>
+      <div class="ipart">with ${(x.with || []).map((m) => `<a href="#${encodeURIComponent(m)}">${em('*' + m + '*')}</a>`).join(', ')}</div>
+      ${x.what ? `<p>${em(x.what)}</p>` : ''}
+      ${x.detail ? `<p class="idetail">${em(x.detail)}</p>` : ''}
+      <div class="csrc">${esc(x.source || '')}${x.doi ? ` &middot; <a href="https://doi.org/${esc(x.doi)}" target="_blank" rel="noopener">${esc(x.doi)}</a>` : ''}</div>
+    </div>`).join('')}
+  </section>`;
+}
+
 function complexBlock(g) {
   const ids = g.complexes || [];
   if (!ids.length) return '';
@@ -563,6 +580,7 @@ function showGene(locus) {
   live.insertAdjacentHTML('beforeend', reviewBlock(g));
   live.insertAdjacentHTML('beforeend', externalBlock(g));
   live.insertAdjacentHTML('beforeend', complexBlock(g));
+  live.insertAdjacentHTML('beforeend', interactionsBlock(g));
   live.insertAdjacentHTML('beforeend', referenceBlock(g));
   renderSegLegend(live, g, 'segment');
   interactionTables(live, g);
