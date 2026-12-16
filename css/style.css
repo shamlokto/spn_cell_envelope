@@ -202,3 +202,5 @@ a.cname:hover{text-decoration:underline}
 .extrow a{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:5px 11px;
   font-size:12px;color:var(--text);text-decoration:none}
 .extrow a:hover{border-color:var(--accent);color:var(--accent)}
+.revsrc{margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+.revsrc:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0}

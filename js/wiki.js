@@ -400,13 +400,15 @@ function externalBlock(g) {
 // What a review that was read in full says about this protein, kept as separate
 // statements with the source named, rather than blended into a summary.
 function reviewBlock(g) {
-  const r = g.review_notes;
-  if (!r || !r.notes || !r.notes.length) return '';
-  return `<section class="revnotes"><h2>From the literature</h2>
-    <ul class="revlist">${r.notes.map((n) => `<li>${em(n)}</li>`).join('')}</ul>
-    <div class="csrc">${esc(r.source)}, read ${esc(r.read)} &middot;
-      <a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">${esc(r.doi)}</a></div>
-  </section>`;
+  const rs = Array.isArray(g.review_notes) ? g.review_notes : (g.review_notes ? [g.review_notes] : []);
+  const live = rs.filter((r) => r && r.notes && r.notes.length);
+  if (!live.length) return '';
+  return `<section class="revnotes"><h2>From the literature</h2>${live.map((r) => `
+    <div class="revsrc">
+      <ul class="revlist">${r.notes.map((n) => `<li>${em(n)}</li>`).join('')}</ul>
+      <div class="csrc">${esc(r.source)}, read ${esc(r.read)} &middot;
+        <a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">${esc(r.doi)}</a></div>
+    </div>`).join('')}</section>`;
 }
 
 // Which complexes this protein sits in, and what each one does. The membership
