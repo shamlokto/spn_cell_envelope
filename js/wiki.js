@@ -380,6 +380,23 @@ function namesBlock(g) {
 }
 
 
+
+// Links out to the community resources. PneumoWiki is reached through its own
+// search endpoint for D39, because its D39 pages are titled by the RefSeq-style
+// tag rather than the SPD_ tag held here.
+function externalBlock(g) {
+  const e = g.external;
+  if (!e) return '';
+  const links = [`<a href="${esc(e.pneumowiki_search)}" target="_blank" rel="noopener">PneumoWiki &mdash; search ${esc(g.locus)}</a>`];
+  if (e.pneumowiki_tigr4) {
+    links.push(`<a href="${esc(e.pneumowiki_tigr4)}" target="_blank" rel="noopener">PneumoWiki &mdash; ${esc(e.tigr4_tag)} (TIGR4)</a>`);
+  }
+  links.push(`<a href="${esc(e.pneumobrowse)}" target="_blank" rel="noopener">PneumoBrowse 2</a>`);
+  return `<section class="extlinks"><h2>Elsewhere</h2>
+    <div class="extrow">${links.join('')}</div>
+    <p class="locdetail">${esc(e.pneumowiki_note)} ${esc(e.pneumobrowse_note)}</p></section>`;
+}
+
 // What a review that was read in full says about this protein, kept as separate
 // statements with the source named, rather than blended into a summary.
 function reviewBlock(g) {
@@ -542,6 +559,7 @@ function showGene(locus) {
   const live = $('.gene', main);
 
   live.insertAdjacentHTML('beforeend', reviewBlock(g));
+  live.insertAdjacentHTML('beforeend', externalBlock(g));
   live.insertAdjacentHTML('beforeend', complexBlock(g));
   live.insertAdjacentHTML('beforeend', referenceBlock(g));
   renderSegLegend(live, g, 'segment');
