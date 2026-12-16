@@ -193,3 +193,4 @@ a.cname:hover{text-decoration:underline}
 .cxmem .cxe{grid-column:2;color:var(--muted);font-size:10.5px;font-style:italic}
 .cxstoich b.assumed{color:var(--accent-2);font-weight:600}
 .cxnote.docked{border-left-color:var(--accent);color:var(--text)}
+.cdetail em, .cdoes em, .cxdetail em, .cxdoes em, .cxnote em, .names em, .fn em{font-style:italic}

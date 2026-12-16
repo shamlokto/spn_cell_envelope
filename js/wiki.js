@@ -235,9 +235,9 @@ async function showComplex(id) {
 
   $('.cxname', root).textContent = c.name;
   $('.cxaka', root).textContent = c.aka || '';
-  $('.cxdoes', root).textContent = c.does;
-  $('.cxdetail', root).textContent = c.detail;
-  $('.cxnote', root).textContent = c.assembly_note;
+  $('.cxdoes', root).innerHTML = em(c.does);
+  $('.cxdetail', root).innerHTML = em(c.detail);
+  $('.cxnote', root).innerHTML = em(c.assembly_note);
   const st = c.stoichiometry || {};
   $('.cxstoich', root).innerHTML = `<span class="srcname">stoichiometry</span> &mdash;
     <b class="${st.assumed ? 'assumed' : ''}">${esc(st.value || 'not established')}</b>${st.note ? ` <span class="src">${esc(st.note)}</span>` : ''}${
@@ -336,6 +336,11 @@ function localizationBlock(g) {
   return { badges: badges.join(''), detail: rows.join('') };
 }
 
+
+// Species and gene names are stored with *asterisks* and rendered as italics.
+// esc() runs first, so no markup can arrive from the data itself.
+function em(t) { return esc(t || '').replace(/\*([^*]+)\*/g, '<em>$1</em>'); }
+
 // Names. The field has a real cross-species naming problem — DivIB is FtsQ and
 // not FtsB, PBP2b means the elongasome bPBP here but the septal one in
 // B. subtilis — so every mapping says what it rests on rather than being
@@ -366,10 +371,10 @@ function namesBlock(g) {
       rows.push(`<div class="row ${good ? '' : 'caution'}"><span class="srcname">homology check</span> &mdash; ${
         esc(e.homology)}${good ? ` <span class="src">${(e.shared_interpro || []).join(', ')}</span>` : ''}</div>`);
     }
-    if (e.note) rows.push(`<div class="row note">${esc(e.note)}</div>`);
+    if (e.note) rows.push(`<div class="row note">${em(e.note)}</div>`);
   }
   if (g.naming_caution) {
-    rows.push(`<div class="row caution"><span class="srcname">careful</span> &mdash; ${esc(g.naming_caution)}</div>`);
+    rows.push(`<div class="row caution"><span class="srcname">careful</span> &mdash; ${em(g.naming_caution)}</div>`);
   }
   return rows.length ? `<div class="names">${rows.join('')}</div>` : '';
 }
@@ -397,8 +402,8 @@ function complexBlock(g) {
       <div class="chead"><a class="cname" href="#complex/${encodeURIComponent(c.id)}">${esc(c.name)}</a>${
         c.aka ? `<span class="caka">${esc(c.aka)}</span>` : ''}<span class="cstage">${esc(c.stage)}</span></div>
       <div class="cmems">${others}${absent}</div>
-      <p class="cdoes">${esc(c.does)}</p>
-      <p class="cdetail">${esc(c.detail)}</p>
+      <p class="cdoes">${em(c.does)}</p>
+      <p class="cdetail">${em(c.detail)}</p>
       <div class="csrc">after ${esc(c.source)} &middot; <a href="https://doi.org/${esc(c.doi)}" target="_blank" rel="noopener">${esc(c.doi)}</a></div>
     </div>`;
   }).join('');
@@ -514,7 +519,7 @@ function showGene(locus) {
   if (g.function) {
     const p = document.createElement('p');
     p.className = 'fn locdetail';
-    p.textContent = g.function;
+    p.innerHTML = em(g.function);
     $('.loc', root).appendChild(p);
   }
 
