@@ -8,7 +8,21 @@
 <link rel="stylesheet" href="css/style.css">
 <script src="https://cdn.jsdelivr.net/npm/3dmol@2/build/3Dmol-min.js"></script>
 </head>
-<body>
+<body class="locked">
+
+<div class="gate" id="gate" hidden>
+  <form class="gatebox" id="gateform">
+    <h1>Pneumococcal cell envelope</h1>
+    <p class="gateblurb">An internal working reference. Some of what it asserts has not been
+      verified against a primary source yet, so it is kept behind a password rather than
+      left where it can be cited by mistake.</p>
+    <label for="gatepw">Password</label>
+    <input id="gatepw" type="password" autocomplete="current-password" spellcheck="false">
+    <button class="btn primary" type="submit">Open</button>
+    <p class="gatenote" id="gatenote"></p>
+  </form>
+</div>
+
 <header class="top">
   <div class="brand">
     <span class="logo">PNEUMO</span>
