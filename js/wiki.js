@@ -124,18 +124,33 @@ async function mountComplexViewer(root, c) {
   if (VIEW) { try { VIEW.clear(); } catch (e) {} VIEW = null; }
   if (typeof $3Dmol === 'undefined') { status.textContent = '3Dmol.js did not load'; return; }
 
-  let text;
+  // A real docked model, if one has been produced, in preference to the
+  // side-by-side monomer layout. Drop structures/complex-<id>.cif in and it is
+  // used automatically.
+  let text, fmt = 'pdb', docked = false;
   try {
-    const r = await fetch(c.pdb);
-    if (!r.ok) throw new Error(String(r.status));
-    text = await r.text();
-  } catch (e) {
-    status.textContent = `could not load ${c.pdb}`;
-    return;
+    const r = await fetch(`structures/complex-${c.id}.cif`);
+    if (r.ok) { text = await r.text(); fmt = 'cif'; docked = true; }
+  } catch (e) { /* no docked model; fall back */ }
+  if (!docked) {
+    try {
+      const r = await fetch(c.pdb);
+      if (!r.ok) throw new Error(String(r.status));
+      text = await r.text();
+    } catch (e) {
+      status.textContent = `could not load ${c.pdb}`;
+      return;
+    }
+  }
+  const banner = root.querySelector('.cxnote');
+  if (docked && banner) {
+    banner.textContent = 'Showing a docked model from structures/complex-' + c.id
+      + '.cif. Chain colours and the component list follow that file\u2019s chain order.';
+    banner.classList.add('docked');
   }
 
   VIEW = $3Dmol.createViewer(box, { backgroundColor: '#171a21' });
-  VIEW.addModel(text, 'pdb');
+  VIEW.addModel(text, fmt);
 
   const colorOf = {};
   c.chains.forEach((d, i) => { colorOf[d.chain] = CPLX_COL[i % CPLX_COL.length]; });
@@ -225,7 +240,7 @@ async function showComplex(id) {
   $('.cxnote', root).textContent = c.assembly_note;
   const st = c.stoichiometry || {};
   $('.cxstoich', root).innerHTML = `<span class="srcname">stoichiometry</span> &mdash;
-    <b>${esc(st.value || 'not established')}</b>${st.note ? ` <span class="src">${esc(st.note)}</span>` : ''}${
+    <b class="${st.assumed ? 'assumed' : ''}">${esc(st.value || 'not established')}</b>${st.note ? ` <span class="src">${esc(st.note)}</span>` : ''}${
       st.doi ? ` <a href="https://doi.org/${esc(st.doi)}" target="_blank" rel="noopener">${esc(st.doi)}</a>` : ''}`;
   $('.cxsrc', root).innerHTML = `after ${esc(c.source)} &middot;
     <a href="https://doi.org/${esc(c.doi)}" target="_blank" rel="noopener">${esc(c.doi)}</a>`;
@@ -342,9 +357,15 @@ function namesBlock(g) {
     const val = e.name
       ? `<b>${esc(e.name)}</b>${e.gene ? ` <span class="src">(${esc(e.gene)})</span>` : ''}`
       : '<span class="src">no counterpart</span>';
-    rows.push(`<div class="row"><span class="srcname">in E. coli</span> &mdash; ${val}
+    rows.push(`<div class="row"><span class="srcname">in E. coli</span> &mdash; ${val}${
+      e.accession ? ` <span class="src">${esc(e.accession)}, ${e.ecoli_length} aa</span>` : ''}
       <span class="src">&mdash; ${esc(BASIS_NOTE[e.basis] || e.basis)}${
         e.doi ? `, <a href="https://doi.org/${esc(e.doi)}" target="_blank" rel="noopener">${esc(e.doi)}</a>` : ''}</span></div>`);
+    if (e.homology) {
+      const good = e.homology === 'shared InterPro family';
+      rows.push(`<div class="row ${good ? '' : 'caution'}"><span class="srcname">homology check</span> &mdash; ${
+        esc(e.homology)}${good ? ` <span class="src">${(e.shared_interpro || []).join(', ')}</span>` : ''}</div>`);
+    }
     if (e.note) rows.push(`<div class="row note">${esc(e.note)}</div>`);
   }
   if (g.naming_caution) {

@@ -150,11 +150,30 @@ name is used in *E. coli* — a note on nomenclature, not a verified orthology c
 
 ## Stoichiometry
 
-Every complex page states its stoichiometry with the source, and says plainly where
-it is not known — which is most of them. Only the two SEDS–bPBP pairs are a settled
-1:1. FtsX is dimeric; GpsB is hexameric and offers six SRxxR binding sites, but how
-many are occupied has not been determined. The GpsB-coordinated remodelling complex
-is **deliberately unspecified**: its authors presume no stoichiometry.
+Where it is known, each complex page states it with the source. Where it is not —
+which is most of them — one copy of each component is assumed so the complex can be
+shown, and the figure is marked **(assumed)** in a different color. That assumption
+carries no evidence.
+
+Sourced: the two SEDS–bPBP pairs are 1:1; FtsX is dimeric; GpsB is hexameric and
+offers six SRxxR binding sites, though how many are occupied is undetermined.
+
+## Homology checks
+
+Every *E. coli* mapping was checked against InterPro: 28 of 31 share a domain family
+with the protein they are mapped to, and each page lists the shared family
+accessions. Three did not survive:
+
+- **PcsB is not EnvC.** They share no InterPro family. PcsB is a CHAP-domain hydrolase,
+  active on its own once its coiled coil is removed; EnvC is a degenerate LytM that
+  activates other amidases. The pair occupy the same slot behind FtsEX — a functional
+  counterpart, not an ortholog, and the page now says so.
+- **Pneumococcal DacB is not *E. coli* DacB.** Same gene name, different families.
+- **RodA**: the *E. coli* gene is `mrdB`; `rodA` is a synonym of it, not a primary name.
+
+Two gene-name collisions are worth knowing: in *E. coli*, `ftsB` is both the divisome
+gene and a historical synonym of `nrdB` (a ribonucleotide reductase), and `envC` is
+also a synonym of `acrE`.
 
 ## Complexes
 
