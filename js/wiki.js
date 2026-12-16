@@ -379,6 +379,19 @@ function namesBlock(g) {
   return rows.length ? `<div class="names">${rows.join('')}</div>` : '';
 }
 
+
+// What a review that was read in full says about this protein, kept as separate
+// statements with the source named, rather than blended into a summary.
+function reviewBlock(g) {
+  const r = g.review_notes;
+  if (!r || !r.notes || !r.notes.length) return '';
+  return `<section class="revnotes"><h2>From the literature</h2>
+    <ul class="revlist">${r.notes.map((n) => `<li>${em(n)}</li>`).join('')}</ul>
+    <div class="csrc">${esc(r.source)}, read ${esc(r.read)} &middot;
+      <a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">${esc(r.doi)}</a></div>
+  </section>`;
+}
+
 // Which complexes this protein sits in, and what each one does. The membership
 // and the descriptions come from one review; the source is named on every card
 // so it is clear this layer is one group's synthesis, not a per-protein finding.
@@ -528,6 +541,7 @@ function showGene(locus) {
   main.appendChild(frag);
   const live = $('.gene', main);
 
+  live.insertAdjacentHTML('beforeend', reviewBlock(g));
   live.insertAdjacentHTML('beforeend', complexBlock(g));
   live.insertAdjacentHTML('beforeend', referenceBlock(g));
   renderSegLegend(live, g, 'segment');
