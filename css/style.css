@@ -191,3 +191,5 @@ a.cname:hover{text-decoration:underline}
 .cxstoich{margin:12px 0 0;font-size:12.5px;line-height:1.6}
 .cxstoich .src{color:var(--muted);font-size:11.5px}
 .cxmem .cxe{grid-column:2;color:var(--muted);font-size:10.5px;font-style:italic}
+.cxstoich b.assumed{color:var(--accent-2);font-weight:600}
+.cxnote.docked{border-left-color:var(--accent);color:var(--text)}
