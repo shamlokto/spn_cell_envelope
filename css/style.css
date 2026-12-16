@@ -194,3 +194,6 @@ a.cname:hover{text-decoration:underline}
 .cxstoich b.assumed{color:var(--accent-2);font-weight:600}
 .cxnote.docked{border-left-color:var(--accent);color:var(--text)}
 .cdetail em, .cdoes em, .cxdetail em, .cxdoes em, .cxnote em, .names em, .fn em{font-style:italic}
+.revnotes{margin-top:26px}
+.revlist{margin:0 0 10px;padding-left:20px}
+.revlist li{font-size:13px;line-height:1.7;margin-bottom:7px}
