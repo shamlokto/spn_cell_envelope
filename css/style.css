@@ -183,3 +183,11 @@ a.cname:hover{text-decoration:underline}
   margin:16px 0 7px}
 .srch .n{color:var(--accent)}
 @media (max-width:900px){.cxsplit{grid-template-columns:1fr}}
+.names{margin:10px 0 0;border-left:2px solid var(--line);padding-left:12px}
+.names .row{font-size:12px;line-height:1.7;color:var(--text)}
+.names .row.note{color:var(--muted);font-size:11.5px;padding-left:0}
+.names .row.caution{color:var(--accent-2)}
+.names .row.caution .srcname{color:var(--accent-2)}
+.cxstoich{margin:12px 0 0;font-size:12.5px;line-height:1.6}
+.cxstoich .src{color:var(--muted);font-size:11.5px}
+.cxmem .cxe{grid-column:2;color:var(--muted);font-size:10.5px;font-style:italic}

@@ -223,6 +223,10 @@ async function showComplex(id) {
   $('.cxdoes', root).textContent = c.does;
   $('.cxdetail', root).textContent = c.detail;
   $('.cxnote', root).textContent = c.assembly_note;
+  const st = c.stoichiometry || {};
+  $('.cxstoich', root).innerHTML = `<span class="srcname">stoichiometry</span> &mdash;
+    <b>${esc(st.value || 'not established')}</b>${st.note ? ` <span class="src">${esc(st.note)}</span>` : ''}${
+      st.doi ? ` <a href="https://doi.org/${esc(st.doi)}" target="_blank" rel="noopener">${esc(st.doi)}</a>` : ''}`;
   $('.cxsrc', root).innerHTML = `after ${esc(c.source)} &middot;
     <a href="https://doi.org/${esc(c.doi)}" target="_blank" rel="noopener">${esc(c.doi)}</a>`;
 
@@ -233,6 +237,7 @@ async function showComplex(id) {
       <i class="sw" style="background:${col}"></i>
       <span class="cxg">${esc(d.gene)}</span>
       <span class="cxl">${esc(d.locus)} &middot; ${g.aa} aa</span>
+      ${g.ecoli && g.ecoli.name ? `<span class="cxe">E. coli: ${esc(g.ecoli.name)}</span>` : ''}
       <span class="cxp">${esc(d.placement)}</span>
     </a>`;
   }).join('') + (c.members_absent || []).map((n) =>
@@ -314,6 +319,38 @@ function localizationBlock(g) {
       `${g.aa_uniprot} aa in UniProt. The UniProt entry is the one shown and modelled here.</div>`);
   }
   return { badges: badges.join(''), detail: rows.join('') };
+}
+
+// Names. The field has a real cross-species naming problem — DivIB is FtsQ and
+// not FtsB, PBP2b means the elongasome bPBP here but the septal one in
+// B. subtilis — so every mapping says what it rests on rather than being
+// asserted flat.
+const BASIS_NOTE = {
+  'published': 'stated in the cited paper',
+  'shared name': 'the same gene name is used in E. coli; this is a note on nomenclature, not a verified orthology call',
+  'absent': 'no E. coli counterpart',
+  'not established': 'correspondence not established',
+};
+function namesBlock(g) {
+  const e = g.ecoli;
+  const rows = [];
+  if (g.aliases && g.aliases.length) {
+    rows.push(`<div class="row"><span class="srcname">also called</span> &mdash; ${
+      g.aliases.map((a) => `<b>${esc(a)}</b>`).join(', ')}</div>`);
+  }
+  if (e) {
+    const val = e.name
+      ? `<b>${esc(e.name)}</b>${e.gene ? ` <span class="src">(${esc(e.gene)})</span>` : ''}`
+      : '<span class="src">no counterpart</span>';
+    rows.push(`<div class="row"><span class="srcname">in E. coli</span> &mdash; ${val}
+      <span class="src">&mdash; ${esc(BASIS_NOTE[e.basis] || e.basis)}${
+        e.doi ? `, <a href="https://doi.org/${esc(e.doi)}" target="_blank" rel="noopener">${esc(e.doi)}</a>` : ''}</span></div>`);
+    if (e.note) rows.push(`<div class="row note">${esc(e.note)}</div>`);
+  }
+  if (g.naming_caution) {
+    rows.push(`<div class="row caution"><span class="srcname">careful</span> &mdash; ${esc(g.naming_caution)}</div>`);
+  }
+  return rows.length ? `<div class="names">${rows.join('')}</div>` : '';
 }
 
 // Which complexes this protein sits in, and what each one does. The membership
@@ -443,6 +480,7 @@ function showGene(locus) {
     (g.aliases.length ? ` &middot; ${g.aliases.map(esc).join(' &middot; ')}` : '') +
     ` &middot; ${g.aa} aa &middot; <a href="https://www.uniprot.org/uniprotkb/${esc(g.uniprot)}" target="_blank" rel="noopener">${esc(g.uniprot)}</a>`;
   $('.pname', root).innerHTML = esc(g.protein_name || g.description || '')
+    + namesBlock(g)
     + (g.name_unverified ? '<span class="unverified" title="see the note below">name unverified</span>' : '')
     + (g.name_provenance ? `<div class="locdetail">${esc(g.name_provenance)}</div>` : '');
 
