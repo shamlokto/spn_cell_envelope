@@ -6,7 +6,8 @@
 <title>Pneumococcal cell wall wiki</title>
 <meta name="claude:search" content="An internal reference wiki for the 55 proteins of cell division, cell elongation and peptidoglycan synthesis in Streptococcus pneumoniae D39. Each protein has a rotatable AlphaFold structure coloured by cytoplasmic, transmembrane and extracytoplasmic segment, its subcellular localization, and tables of protein-protein and genetic interactions labelled with the source each came from. Resembles a protein database entry page or a lab handbook.">
 <link rel="stylesheet" href="css/style.css">
-<script src="https://cdn.jsdelivr.net/npm/3dmol@2/build/3Dmol-min.js"></script>
+<!-- 3Dmol.js 2.5.5, BSD-3-Clause, vendored so the page needs no third-party host -->
+<script src="js/vendor/3Dmol-min.js"></script>
 </head>
 <body class="locked">
 
@@ -74,6 +75,42 @@
       <h2>Interactions</h2>
       <div class="srcfilter"></div>
       <div class="itables"></div>
+    </section>
+  </article>
+</template>
+
+<template id="tpl-complex">
+  <article class="cxpage">
+    <h1><span class="cxname"></span> <span class="cxaka"></span></h1>
+    <p class="cxdoes"></p>
+
+    <section class="cxstruct">
+      <h2>Components</h2>
+      <div class="cxsplit">
+        <div class="viewerbox">
+          <div class="viewer"></div>
+          <div class="vstatus">loading structures&hellip;</div>
+        </div>
+        <div class="cxmembers"></div>
+      </div>
+      <div class="vcontrols">
+        <label>surface <input class="opac" type="range" min="0" max="100" value="60"></label>
+        <label><input class="chk-all" type="checkbox"> surfaces for all</label>
+        <label><input class="chk-spin" type="checkbox"> spin</label>
+        <span class="vhint">point at a component to fill it in &middot; click to open its page</span>
+      </div>
+      <p class="cxnote"></p>
+    </section>
+
+    <section class="cxabout">
+      <h2>What it does</h2>
+      <p class="cxdetail"></p>
+      <div class="cxsrc"></div>
+    </section>
+
+    <section class="cxedges">
+      <h2>Interactions between these components</h2>
+      <div class="cxetables"></div>
     </section>
   </article>
 </template>

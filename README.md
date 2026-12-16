@@ -144,6 +144,34 @@ Descriptions are paraphrased, not quoted.
 MacP, StkP and CcrZ are discussed in that review but have no page here yet; where a
 complex has such a member it is shown greyed out rather than omitted.
 
+## Subcellular localization
+
+Each call names the source it rests on, and the page shows all three whether or not
+they agree:
+
+1. UniProtKB TRANSMEM / SIGNAL features (29 proteins)
+2. the UniProtKB subcellular-location comment (19)
+3. GO cellular-component terms (3)
+
+Where none of the three says anything, the call is **not annotated** (4 proteins) —
+not a default. An earlier build derived topology from TM features alone, so every
+membrane protein UniProt has not annotated with a TM segment was silently rendered
+as cytoplasmic. MreC is the clearest case: UniProtKB gives it no TM feature and no
+location comment at all, but GO assigns GO:0005886, plasma membrane. Nine calls
+changed when this was fixed, MreC, MurG, FtsE and FtsA among them.
+
+## Complex pages
+
+Each complex has its own page at `#complex/<id>`, showing every component in one
+viewer. Pointing at a component fills in its surface and greys the rest; clicking
+opens that protein's page. The page also lists any interaction between the
+components that the screens in this wiki report.
+
+The assembled structures in `structures/complex-*.pdb` are the individual AlphaFold
+monomers laid side by side on a common membrane plane, oriented by their TM
+segments. **They are not predicted complexes.** No interface has been modelled, and
+the spacing and the rotation about the membrane normal carry no information.
+
 ## Gene names
 
 Each source table carries its own vintage of gene naming, and two of them

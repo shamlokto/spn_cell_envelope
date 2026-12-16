@@ -111,6 +111,148 @@ async function mountViewer(root, gene) {
   });
 }
 
+// ------------------------------------------------------------ complex page
+
+const CPLX_COL = ['#5b8ff9', '#ffc46b', '#7fd4a8', '#d98adf', '#f2777a', '#6fd3e0',
+                  '#c6c96b', '#b0a0ff'];
+const DIM = '#3a4150';
+
+// One viewer holding every component of a complex, each as its own chain.
+// Pointing at a component fills it in and greys the rest; clicking opens it.
+async function mountComplexViewer(root, c) {
+  const box = $('.viewer', root), status = $('.vstatus', root);
+  if (VIEW) { try { VIEW.clear(); } catch (e) {} VIEW = null; }
+  if (typeof $3Dmol === 'undefined') { status.textContent = '3Dmol.js did not load'; return; }
+
+  let text;
+  try {
+    const r = await fetch(c.pdb);
+    if (!r.ok) throw new Error(String(r.status));
+    text = await r.text();
+  } catch (e) {
+    status.textContent = `could not load ${c.pdb}`;
+    return;
+  }
+
+  VIEW = $3Dmol.createViewer(box, { backgroundColor: '#171a21' });
+  VIEW.addModel(text, 'pdb');
+
+  const colorOf = {};
+  c.chains.forEach((d, i) => { colorOf[d.chain] = CPLX_COL[i % CPLX_COL.length]; });
+  const state = { focus: null, all: false, opacity: 0.6 };
+
+  function draw() {
+    VIEW.removeAllSurfaces();
+    for (const d of c.chains) {
+      const lit = !state.focus || state.focus === d.chain;
+      VIEW.setStyle({ chain: d.chain },
+        { cartoon: { color: lit ? colorOf[d.chain] : DIM, opacity: lit ? 1 : 0.5 } });
+    }
+    // Surfaces are the expensive part, so only the focused chain gets one
+    // unless the full view is asked for.
+    const want = state.all ? c.chains.map((d) => d.chain)
+                           : (state.focus ? [state.focus] : []);
+    for (const ch of want) {
+      VIEW.addSurface($3Dmol.SurfaceType.VDW,
+        { opacity: state.opacity, color: colorOf[ch] }, { chain: ch });
+    }
+    VIEW.render();
+  }
+
+  const setFocus = (ch) => { if (state.focus !== ch) { state.focus = ch; draw(); syncList(ch); } };
+  function syncList(ch) {
+    root.querySelectorAll('.cxmem').forEach((el) =>
+      el.classList.toggle('lit', !!ch && el.dataset.chain === ch));
+  }
+
+  draw();
+  VIEW.zoomTo();
+  VIEW.render();
+  status.textContent = '';
+
+  VIEW.setHoverable({}, true,
+    (atom) => atom && setFocus(atom.chain),
+    () => setFocus(null));
+  VIEW.setClickable({}, true, (atom) => {
+    const d = c.chains.find((x) => x.chain === atom.chain);
+    if (d) location.hash = encodeURIComponent(d.gene);
+  });
+
+  $('.opac', root).oninput = (e) => { state.opacity = e.target.valueAsNumber / 100; draw(); };
+  $('.chk-all', root).onchange = (e) => { state.all = e.target.checked; draw(); };
+  $('.chk-spin', root).onchange = (e) => { VIEW.spin(e.target.checked ? 'y' : false); };
+
+  root.querySelectorAll('.cxmem').forEach((el) => {
+    el.onmouseenter = () => setFocus(el.dataset.chain);
+    el.onmouseleave = () => setFocus(null);
+    el.onfocus = () => setFocus(el.dataset.chain);
+    el.onblur = () => setFocus(null);
+  });
+  return colorOf;
+}
+
+function complexEdgeTables(root, c) {
+  const loci = new Set(c.member_loci);
+  const rows = DB.edges.filter((e) => loci.has(e.a) && loci.has(e.b));
+  const box = $('.cxetables', root);
+  if (!rows.length) {
+    box.innerHTML = `<p class="locdetail">None of the interaction sources here report a pair
+      among these components. That is a statement about the screens, not about the complex.</p>`;
+    return;
+  }
+  const bySrc = new Map();
+  for (const e of rows) { if (!bySrc.has(e.source)) bySrc.set(e.source, []); bySrc.get(e.source).push(e); }
+  box.innerHTML = [...bySrc.entries()].map(([src, es]) => `
+    <h3 class="srch">${esc(src)} <span class="n">${es.length}</span></h3>
+    <table><thead><tr><th>pair</th><th>sign</th><th>score</th></tr></thead><tbody>${
+      es.map((e) => `<tr>
+        <td class="g">${esc(DB.genes[e.a].gene)} &ndash; ${esc(DB.genes[e.b].gene)}</td>
+        <td>${esc(e.sign || '')}</td><td>${e.score ?? ''}</td></tr>`).join('')
+    }</tbody></table>`).join('');
+}
+
+async function showComplex(id) {
+  const c = DB.complexes[id];
+  if (!c) return false;
+  CURRENT = null;
+  const frag = $('#tpl-complex').content.cloneNode(true);
+  const root = frag.querySelector('.cxpage');
+
+  $('.cxname', root).textContent = c.name;
+  $('.cxaka', root).textContent = c.aka || '';
+  $('.cxdoes', root).textContent = c.does;
+  $('.cxdetail', root).textContent = c.detail;
+  $('.cxnote', root).textContent = c.assembly_note;
+  $('.cxsrc', root).innerHTML = `after ${esc(c.source)} &middot;
+    <a href="https://doi.org/${esc(c.doi)}" target="_blank" rel="noopener">${esc(c.doi)}</a>`;
+
+  $('.cxmembers', root).innerHTML = c.chains.map((d, i) => {
+    const g = DB.genes[d.locus];
+    const col = CPLX_COL[i % CPLX_COL.length];
+    return `<a class="cxmem" href="#${encodeURIComponent(d.gene)}" data-chain="${esc(d.chain)}">
+      <i class="sw" style="background:${col}"></i>
+      <span class="cxg">${esc(d.gene)}</span>
+      <span class="cxl">${esc(d.locus)} &middot; ${g.aa} aa</span>
+      <span class="cxp">${esc(d.placement)}</span>
+    </a>`;
+  }).join('') + (c.members_absent || []).map((n) =>
+    `<span class="cxmem absent"><i class="sw"></i><span class="cxg">${esc(n)}</span>
+       <span class="cxl">no page here yet</span></span>`).join('');
+
+  const main = $('#main');
+  main.innerHTML = '';
+  main.appendChild(frag);
+  const live = $('.cxpage', main);
+
+  complexEdgeTables(live, c);
+  mountComplexViewer(live, c);
+  document.querySelectorAll('.side a').forEach((a) =>
+    a.classList.toggle('on', a.dataset.cx === id));
+  document.title = `${c.name} — pneumococcal cell envelope`;
+  main.scrollTop = 0;
+  return true;
+}
+
 function renderSegLegend(root, gene, mode) {
   const el = $('.seglegend', root);
   if (mode === 'plddt') {
@@ -132,7 +274,9 @@ function renderSegLegend(root, gene, mode) {
 function localizationBlock(g) {
   const t = g.topology;
   const badges = [];
-  badges.push(`<span class="badge topo">${esc(t.uniprot)}${t.n_tm ? ` &middot; ${t.n_tm} TM` : ''}</span>`);
+  const unannot = t.call === 'not annotated';
+  badges.push(`<span class="badge topo${unannot ? ' none' : ''}">${esc(t.call)}${
+    t.attachment ? ` &middot; ${esc(t.attachment)}` : ''}${t.n_tm ? ` &middot; ${t.n_tm} TM` : ''}</span>`);
   if (g.septal.reported) {
     const p = g.septal.pubmed.length
       ? ' ' + g.septal.pubmed.map((id) =>
@@ -144,9 +288,19 @@ function localizationBlock(g) {
   // annotation for this locus, which is not a clash.
   if (t.agree === false) badges.push('<span class="badge clash">sources disagree</span>');
 
+  // Three sources, each named. A call is only as good as what it rests on, so
+  // say which one it came from and show the others even when they are silent.
   const rows = [];
-  rows.push(`<div class="row"><span class="srcname">UniProtKB</span> &mdash; ${esc(t.uniprot)}${
-    t.n_tm ? `, ${t.n_tm} transmembrane segment${t.n_tm > 1 ? 's' : ''}` : ''}</div>`);
+  rows.push(`<div class="row"><span class="srcname">call</span> &mdash; ${esc(t.call)}
+    <span class="src">(from ${esc(t.basis)})</span></div>`);
+  rows.push(`<div class="row"><span class="srcname">UniProt features</span> &mdash; ${
+    t.n_tm ? `${t.n_tm} transmembrane segment${t.n_tm > 1 ? 's' : ''}`
+           : (t.from_features ? esc(t.from_features) : 'none annotated')}</div>`);
+  rows.push(`<div class="row"><span class="srcname">UniProt location</span> &mdash; ${
+    t.from_cc ? esc(t.from_cc) + (t.attachment ? `, ${esc(t.attachment)}` : '') : 'not annotated'}</div>`);
+  rows.push(`<div class="row"><span class="srcname">GO component</span> &mdash; ${
+    t.from_go ? `${esc(t.from_go)} <span class="src">(${(t.go_terms || []).join(', ')})</span>`
+              : 'not annotated'}</div>`);
   if (t.sham_lab) {
     rows.push(`<div class="row"><span class="srcname">Sham lab annotation</span> &mdash; ${
       esc(t.sham_lab)} <span class="src">(${esc(t.sham_lab_raw)})</span></div>`);
@@ -182,7 +336,7 @@ function complexBlock(g) {
     const absent = (c.members_absent || []).map((n) =>
       `<span class="cmem absent" title="discussed in the review, not yet a page here">${esc(n)}</span>`).join('');
     return `<div class="cplx">
-      <div class="chead"><span class="cname">${esc(c.name)}</span>${
+      <div class="chead"><a class="cname" href="#complex/${encodeURIComponent(c.id)}">${esc(c.name)}</a>${
         c.aka ? `<span class="caka">${esc(c.aka)}</span>` : ''}<span class="cstage">${esc(c.stage)}</span></div>
       <div class="cmems">${others}${absent}</div>
       <p class="cdoes">${esc(c.does)}</p>
@@ -341,7 +495,16 @@ function buildSide(filter = '') {
       `<a href="#${encodeURIComponent(g.gene)}" data-locus="${esc(g.locus)}">
          <span>${esc(g.gene)}</span><span class="n">${counts.get(g.locus) || 0}</span></a>`).join('');
   }).join('');
-  $('#side').innerHTML = html || '<p class="status">no match</p>';
+  const cx = Object.values(DB.complexes || {})
+    .filter((c) => !f || c.name.toLowerCase().includes(f) || (c.aka || '').toLowerCase().includes(f)
+      || c.chains.some((d) => d.gene.toLowerCase().includes(f)));
+  const cxHtml = cx.length
+    ? `<div class="cat">Complexes</div>` + cx.map((c) =>
+        `<a href="#complex/${encodeURIComponent(c.id)}" data-cx="${esc(c.id)}">
+           <span>${esc(c.name)}</span><span class="n">${c.chains.length}</span></a>`).join('')
+    : '';
+
+  $('#side').innerHTML = (cxHtml + html) || '<p class="status">no match</p>';
   document.querySelectorAll('.side a').forEach((a) =>
     a.classList.toggle('on', a.dataset.locus === CURRENT));
 }
@@ -351,6 +514,18 @@ function fromHash() {
   if (!want) return null;
   return Object.values(DB.genes).find((g) =>
     g.gene.toLowerCase() === want.toLowerCase() || g.locus.toLowerCase() === want.toLowerCase());
+}
+
+// Hash is either a gene name/locus, or complex/<id>.
+async function route() {
+  const raw = decodeURIComponent(location.hash.slice(1));
+  if (raw.toLowerCase().startsWith('complex/')) {
+    const id = raw.slice('complex/'.length);
+    if (DB.complexes && DB.complexes[id]) return showComplex(id);
+  }
+  const g = fromHash();
+  if (g && g.locus !== CURRENT) { showGene(g.locus); return true; }
+  return false;
 }
 
 function legend() {
@@ -390,13 +565,11 @@ function legend() {
   buildSide();
   const first = fromHash() || DB.genes[Object.keys(DB.genes).find((k) => DB.genes[k].gene === 'ftsZ')]
     || Object.values(DB.genes)[0];
-  showGene(first.locus);
-  document.body.insertAdjacentHTML('beforeend', '');
+  if (!(await route())) showGene(first.locus);
   $('#main').insertAdjacentHTML('beforeend', legend());
 
   $('#search').addEventListener('input', (e) => buildSide(e.target.value));
-  window.addEventListener('hashchange', () => {
-    const g = fromHash();
-    if (g && g.locus !== CURRENT) { showGene(g.locus); $('#main').insertAdjacentHTML('beforeend', legend()); }
+  window.addEventListener('hashchange', async () => {
+    if (await route()) $('#main').insertAdjacentHTML('beforeend', legend());
   });
 })();

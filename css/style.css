@@ -149,3 +149,37 @@ a.cmem:hover{border-color:var(--accent);color:var(--accent)}
 .cdetail{margin:0 0 10px;color:var(--muted);font-size:12.5px;line-height:1.65}
 .csrc{color:var(--muted);font-size:11px}
 .csrc a{color:var(--muted)}
+
+/* ----------------------------------------------------------- complex page */
+a.cname{text-decoration:none}
+a.cname:hover{text-decoration:underline}
+.cxpage h1{margin:0 0 4px}
+.cxaka{color:var(--muted);font-size:13px;font-weight:400;font-style:italic}
+.cxdoes{margin:0 0 22px;font-size:14px;line-height:1.6}
+.cxsplit{display:grid;grid-template-columns:1fr 250px;gap:14px;align-items:start}
+.cxsplit .viewerbox{min-height:420px}
+.cxsplit .viewer{height:420px;position:relative}
+.cxmembers{display:flex;flex-direction:column;gap:6px}
+.cxmem{display:grid;grid-template-columns:12px 1fr;gap:4px 9px;align-items:center;
+  padding:8px 10px;border:1px solid var(--line);border-radius:6px;
+  background:var(--panel-2);text-decoration:none;color:var(--text);cursor:pointer}
+.cxmem .sw{grid-row:span 3;width:10px;height:10px;border-radius:50%;align-self:start;margin-top:4px}
+.cxmem .cxg{font-weight:600;font-size:13px}
+.cxmem .cxl,.cxmem .cxp{grid-column:2;color:var(--muted);font-size:11px}
+.cxmem .cxp{letter-spacing:.06em;text-transform:uppercase;font-size:9.5px}
+.cxmem:hover,.cxmem.lit{border-color:var(--accent);background:var(--panel)}
+.cxmem:focus{outline:2px solid var(--accent);outline-offset:1px}
+.cxmem.absent{opacity:.5;cursor:default;border-style:dashed}
+.cxmem.absent .sw{background:var(--line)}
+.vhint{color:var(--muted);font-size:11px;margin-left:auto}
+.cxnote{margin:14px 0 0;color:var(--muted);font-size:12px;line-height:1.65;
+  border-left:2px solid var(--line);padding-left:12px}
+.cxabout{margin-top:26px}
+.cxdetail{font-size:13px;line-height:1.7;color:var(--text);margin:0 0 10px}
+.cxsrc{color:var(--muted);font-size:11.5px}
+.cxsrc a{color:var(--muted)}
+.cxedges{margin-top:26px}
+.srch{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);
+  margin:16px 0 7px}
+.srch .n{color:var(--accent)}
+@media (max-width:900px){.cxsplit{grid-template-columns:1fr}}
