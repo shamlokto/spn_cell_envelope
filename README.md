@@ -131,6 +131,31 @@ establishes. All 32 DOIs resolved through Crossref on 2026-12-15 and none is ret
 other 26 proteins, mostly the Mur and Dlt enzymes, carry no curated reference yet and say so on
 the page rather than borrowing one.
 
+## Names across species
+
+The field has a real cross-species naming problem, so every protein page carries
+its alternative names and its *E. coli* counterpart, and each mapping says what it
+rests on: **published** (the cited paper states it), **shared name** (the same gene
+name is used in *E. coli* — a note on nomenclature, not a verified orthology call),
+**absent**, or **not established**. Seven carry an explicit warning:
+
+| | |
+|---|---|
+| DivIB | is **FtsQ**, not FtsB |
+| DivIC | is **FtsB** — reading DivIB as FtsB is the common error |
+| PBP2x | is **FtsI**, which is **PBP3** in *E. coli* |
+| PBP2b | the elongasome bPBP here, but the **septal** bPBP in *B. subtilis* |
+| PBP1a, PBP2a, PBP1b | class A PBPs, but not one-to-one with *E. coli* PBP1A/1B/1C |
+| PBP2a | not the *S. aureus* methicillin-resistance PBP2a |
+
+## Stoichiometry
+
+Every complex page states its stoichiometry with the source, and says plainly where
+it is not known — which is most of them. Only the two SEDS–bPBP pairs are a settled
+1:1. FtsX is dimeric; GpsB is hexameric and offers six SRxxR binding sites, but how
+many are occupied has not been determined. The GpsB-coordinated remodelling complex
+is **deliberately unspecified**: its authors presume no stoichiometry.
+
 ## Complexes
 
 Nine complexes are recorded, with membership and function taken from Briggs, Bruce,
