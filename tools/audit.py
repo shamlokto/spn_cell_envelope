@@ -170,6 +170,18 @@ ondisk = {os.path.relpath(f, ROOT) for f in _glob.glob(os.path.join(ROOT, 'struc
 check('no structure file that nothing references', sorted(ondisk - referenced))
 check('no referenced structure file missing', sorted(referenced - ondisk))
 
+# --- the README must not contradict the data ------------------------------
+# A shipped document that states counts the payload no longer has is a wrong
+# answer to the first question a reader asks, so it is checked here.
+readme = os.path.join(ROOT, 'README.md')
+if os.path.exists(readme):
+    text = open(readme, errors='replace').read()
+    want = [f'{len(genes)} proteins', f'{len(refs)} references']
+    check('README states the current protein and reference counts',
+          [w for w in want if w not in text])
+else:
+    check('README states the current protein and reference counts', [], unchecked=1)
+
 # --- report ---------------------------------------------------------------
 width = max(len(n) for n, _, _ in results)
 failed = 0
