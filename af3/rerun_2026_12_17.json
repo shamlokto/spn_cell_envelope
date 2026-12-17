@@ -2,11 +2,7 @@
  {
   "name": "RodA-PBP2b",
   "modelSeeds": [
-   1,
-   2,
-   3,
-   4,
-   5
+   "602662973"
   ],
   "sequences": [
    {
@@ -23,16 +19,12 @@
    }
   ],
   "dialect": "alphafoldserver",
-  "version": 1
+  "version": 3
  },
  {
   "name": "Rod_complex__elongasome_",
   "modelSeeds": [
-   1,
-   2,
-   3,
-   4,
-   5
+   "1400249435"
   ],
   "sequences": [
    {
@@ -73,16 +65,12 @@
    }
   ],
   "dialect": "alphafoldserver",
-  "version": 1
+  "version": 3
  },
  {
   "name": "MacP-PBP2a",
   "modelSeeds": [
-   1,
-   2,
-   3,
-   4,
-   5
+   "864480525"
   ],
   "sequences": [
    {
@@ -99,6 +87,6 @@
    }
   ],
   "dialect": "alphafoldserver",
-  "version": 1
+  "version": 3
  }
 ]

@@ -231,8 +231,10 @@ opens that protein's page. The page also lists any interaction between the
 components that the screens in this wiki report.
 
 The structures in `structures/complex-*.pdb` are AlphaFold 3 predictions of the
-assembly: for each complex, the best-ranked of five seeds, converted from the ranked
-CIF, with per-atom pLDDT in the B-factor column. Each chain was matched to its
+assembly: for each complex, the best-ranked of the five models the AlphaFold Server
+returns for a job, converted from the ranked CIF, with per-atom pLDDT in the B-factor
+column. The server takes one seed per job and samples five models from it, so the
+spread between those five is sampling within one seed and not across seeds. Each chain was matched to its
 component by exact sequence identity rather than by position. Under the viewer the
 page lists where the chains touch, as residue pairs within 5 A over heavy atoms.
 
