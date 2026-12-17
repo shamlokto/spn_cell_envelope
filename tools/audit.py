@@ -132,6 +132,44 @@ if os.path.exists(jobs_path):
 else:
     check('every live job matches a retained complex by chain lengths', [], unchecked=1)
 
+# --- complex structure files ---------------------------------------------
+def pdb_chains(rel):
+    """Per-chain CA residue counts, in file order. None if the file is absent."""
+    import collections
+    f = os.path.join(ROOT, rel)
+    if not os.path.exists(f):
+        return None
+    ch = collections.OrderedDict()
+    for line in open(f, errors='replace'):
+        if line.startswith('ATOM') and line[12:16].strip() == 'CA':
+            ch.setdefault(line[21], set()).add(int(line[22:26]))
+    return [(k, len(v)) for k, v in ch.items()]
+
+bad, unchecked = [], 0
+for cid, c in cx.items():
+    rel = c.get('pdb')
+    if not rel:
+        bad.append(f'{cid}: no pdb'); continue
+    got = pdb_chains(rel)
+    if got is None:
+        unchecked += 1; continue
+    want = []
+    for x in (c.get('chains') or []):
+        g = genes.get(x.get('locus')) or {}
+        n = g.get('aa_uniprot') if x.get('sequence_form') == 'uniprot' else g.get('aa')
+        want.append((x.get('chain'), n))
+    if not want:
+        bad.append(f'{cid}: no chains declared')
+    elif got != want:
+        bad.append(f'{cid}: file has {got}, record declares {want}')
+check('each complex file holds the chains its record declares, in order', bad, unchecked)
+
+referenced = {g['pdb'] for g in genes.values() if g.get('pdb')} | {c['pdb'] for c in cx.values() if c.get('pdb')}
+import glob as _glob
+ondisk = {os.path.relpath(f, ROOT) for f in _glob.glob(os.path.join(ROOT, 'structures', '*.pdb'))}
+check('no structure file that nothing references', sorted(ondisk - referenced))
+check('no referenced structure file missing', sorted(referenced - ondisk))
+
 # --- report ---------------------------------------------------------------
 width = max(len(n) for n, _, _ in results)
 failed = 0
