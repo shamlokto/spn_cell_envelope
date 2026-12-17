@@ -124,30 +124,21 @@ async function mountComplexViewer(root, c) {
   if (VIEW) { try { VIEW.clear(); } catch (e) {} VIEW = null; }
   if (typeof $3Dmol === 'undefined') { status.textContent = '3Dmol.js did not load'; return; }
 
-  // A real docked model, if one has been produced, in preference to the
-  // side-by-side monomer layout. Drop structures/complex-<id>.cif in and it is
-  // used automatically.
-  let text, fmt = 'pdb', docked = false;
+  // c.pdb is the AlphaFold 3 prediction of the assembly, converted from the
+  // ranked model's CIF; its chain order is the order of c.chains. The note
+  // under the viewer states which job and seed, and its ipTM.
+  let text;
+  const fmt = 'pdb';
   try {
-    const r = await fetch(`structures/complex-${c.id}.cif`);
-    if (r.ok) { text = await r.text(); fmt = 'cif'; docked = true; }
-  } catch (e) { /* no docked model; fall back */ }
-  if (!docked) {
-    try {
-      const r = await fetch(c.pdb);
-      if (!r.ok) throw new Error(String(r.status));
-      text = await r.text();
-    } catch (e) {
-      status.textContent = `could not load ${c.pdb}`;
-      return;
-    }
+    const r = await fetch(c.pdb);
+    if (!r.ok) throw new Error(String(r.status));
+    text = await r.text();
+  } catch (e) {
+    status.textContent = `could not load ${c.pdb}`;
+    return;
   }
   const banner = root.querySelector('.cxnote');
-  if (docked && banner) {
-    banner.textContent = 'Showing a docked model from structures/complex-' + c.id
-      + '.cif. Chain colours and the component list follow that file\u2019s chain order.';
-    banner.classList.add('docked');
-  }
+  if (banner) banner.classList.add('docked');
 
   VIEW = $3Dmol.createViewer(box, { backgroundColor: '#171a21' });
   VIEW.addModel(text, fmt);
@@ -242,6 +233,25 @@ async function showComplex(id) {
   $('.cxstoich', root).innerHTML = `<span class="srcname">stoichiometry</span> &mdash;
     <b class="${st.assumed ? 'assumed' : ''}">${esc(st.value || 'not established')}</b>${st.note ? ` <span class="src">${esc(st.note)}</span>` : ''}${
       st.doi ? ` <a href="https://doi.org/${esc(st.doi)}" target="_blank" rel="noopener">${esc(st.doi)}</a>` : ''}`;
+  const mdl = (c.af3_result || {}).model;
+  const ifs = (mdl && mdl.interfaces) || [];
+  $('.cxiface', root).innerHTML = !ifs.length ? '' : `
+    <h3>Where the chains touch, in this model</h3>
+    <p class="ifmeta">Residue pairs within 5 &Aring; of each other, counted over heavy atoms of the model
+      shown above. This is a property of the prediction, not a measurement: it says where AlphaFold put the
+      interface, and a large contact area is not by itself evidence that the contact is real.${
+      mdl.chains_predate_reference_switch ? ' ' + esc(mdl.chains_predate_reference_switch) : ''}</p>
+    <table class="iftab"><thead><tr><th>pair</th><th>contacts</th><th>span</th></tr></thead><tbody>
+    ${ifs.slice().sort((a, b) => b.residue_pairs - a.residue_pairs).map((x) => {
+      const [p, q] = x.chains.split('-');
+      const ra = x[p + '_residues'] || [], rb = x[q + '_residues'] || [];
+      const span = (r) => r.length ? `${r[0]}–${r[r.length - 1]}` : '';
+      return `<tr><td>${em('*' + x.genes[0] + '*')} <span class="ch">${esc(p)}</span> &middot;
+          ${em('*' + x.genes[1] + '*')} <span class="ch">${esc(q)}</span></td>
+        <td class="num">${x.residue_pairs}</td>
+        <td class="num">${esc(span(ra))} &middot; ${esc(span(rb))}</td></tr>`;
+    }).join('')}</tbody></table>`;
+
   $('.cxsrc', root).innerHTML = `after ${esc(c.source)} &middot;
     <a href="https://doi.org/${esc(c.doi)}" target="_blank" rel="noopener">${esc(c.doi)}</a>`;
 
@@ -251,7 +261,8 @@ async function showComplex(id) {
     return `<a class="cxmem" href="#${encodeURIComponent(d.gene)}" data-chain="${esc(d.chain)}">
       <i class="sw" style="background:${col}"></i>
       <span class="cxg">${esc(d.gene)}</span>
-      <span class="cxl">${esc(d.locus)} &middot; ${g.aa} aa</span>
+      <span class="cxl">${esc(d.locus)} &middot; ${g.aa} aa${
+        d.modelled_aa ? ` <span class="mdl" title="the model was built from the ${d.modelled_aa}-residue UniProt form, before this wiki moved its reference to the longer RefSeq form">(modelled as ${d.modelled_aa})</span>` : ''}</span>
       ${g.ecoli && g.ecoli.name ? `<span class="cxe">E. coli: ${esc(g.ecoli.name)}</span>` : ''}
       <span class="cxp">${esc(d.placement)}</span>
     </a>`;
