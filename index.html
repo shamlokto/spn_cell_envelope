@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pneumococcal cell wall wiki</title>
-<meta name="claude:search" content="An internal reference wiki for the 55 proteins of cell division, cell elongation and peptidoglycan synthesis in Streptococcus pneumoniae D39. Each protein has a rotatable AlphaFold structure coloured by cytoplasmic, transmembrane and extracytoplasmic segment, its subcellular localization, and tables of protein-protein and genetic interactions labelled with the source each came from. Resembles a protein database entry page or a lab handbook.">
+<title>Pneumococcal Cell Envelope Atlas</title>
+<meta name="claude:search" content="An internal interactive atlas for the 61 proteins of cell division, cell elongation, peptidoglycan synthesis, modification and remodeling in Streptococcus pneumoniae D39. Features an interactive dividing-cell envelope map, rotatable AlphaFold structures, subcellular localization, and source-attributed protein-protein and genetic interaction tables.">
 <link rel="stylesheet" href="css/style.css">
 <!-- 3Dmol.js 2.5.5, BSD-3-Clause, vendored so the page needs no third-party host -->
 <script src="js/vendor/3Dmol-min.js"></script>
@@ -13,79 +13,149 @@
 
 <div class="gate" id="gate" hidden>
   <form class="gatebox" id="gateform">
-    <h1>Pneumococcal cell envelope</h1>
-    <p class="gateblurb">An internal working reference. Some of what it asserts has not been
-      verified against a primary source yet, so it is kept behind a password rather than
-      left where it can be cited by mistake.</p>
+    <div class="gate-eyebrow">Sham Lab (BCEAD) &middot; Internal Working Atlas</div>
+    <h1>Pneumococcal Cell Envelope</h1>
+    <p class="gateblurb">An internal working reference for <em>Streptococcus pneumoniae</em> D39. Some entries have not yet been verified against primary sources, so the dataset is encrypted behind a lab password.</p>
     <label for="gatepw">Password</label>
-    <input id="gatepw" type="password" autocomplete="current-password" spellcheck="false">
-    <button class="btn primary" type="submit">Open</button>
+    <input id="gatepw" type="password" autocomplete="current-password" spellcheck="false" placeholder="Enter lab password">
+    <button class="btn primary" type="submit">Unlock Atlas</button>
     <p class="gatenote" id="gatenote"></p>
   </form>
 </div>
 
 <header class="top">
-  <div class="brand">
-    <span class="logo">PNEUMO</span>
-    <span class="sub">cell division &middot; elongation &middot; peptidoglycan synthesis</span>
-  </div>
-  <div class="topright">
-    <input id="search" type="search" placeholder="gene, locus or alias" autocomplete="off" spellcheck="false">
-    <a class="btn" href="#legend">Sources</a>
+  <div class="top-inner">
+    <a class="brand" href="#map">
+      <span class="logo">PNEUMO</span>
+      <span class="sub"><em>S. pneumoniae</em> D39 Cell Envelope Atlas</span>
+    </a>
+
+    <nav class="topnav" aria-label="Primary">
+      <a class="navlink" href="#map" data-nav="map">Envelope Map</a>
+      <button class="navlink" type="button" id="btn-directory" aria-expanded="false" aria-controls="drawer">Directory</button>
+      <a class="navlink" href="#sources" data-nav="sources">Sources</a>
+    </nav>
+
+    <div class="search-wrap">
+      <input id="search" type="search" placeholder="Search gene, locus, alias…" autocomplete="off" spellcheck="false" aria-label="Search genes and complexes">
+      <div class="search-results" id="search-results" hidden></div>
+    </div>
   </div>
 </header>
 
-<div class="wrap">
+<div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+<aside class="drawer" id="drawer" aria-label="Protein and complex directory" hidden>
+  <div class="drawer-head">
+    <h2>Directory</h2>
+    <button class="btn icon-btn" type="button" id="btn-close-drawer" aria-label="Close directory">&times;</button>
+  </div>
+  <div class="drawer-search">
+    <input id="drawer-filter" type="search" placeholder="Filter 61 proteins &amp; 6 complexes…" autocomplete="off" spellcheck="false">
+  </div>
   <nav class="side" id="side"></nav>
-  <main id="main">
-    <p class="status" id="status">Loading&hellip;</p>
-  </main>
-</div>
+</aside>
+
+<main id="main" class="main-shell">
+  <p class="status" id="status">Loading&hellip;</p>
+</main>
 
 <template id="tpl-gene">
   <article class="gene">
-    <h1><span class="gname"></span> <span class="glocus"></span></h1>
-    <p class="pname"></p>
+    <div class="breadcrumb">
+      <a href="#map" class="back-link">&larr; Envelope Map</a>
+      <span class="bc-sep">/</span>
+      <span class="bc-zone"></span>
+    </div>
 
-    <section class="loc">
-      <h2>Localization</h2>
+    <header class="entity-header">
+      <div class="entity-title-row">
+        <h1><em class="gname"></em> <span class="glocus"></span></h1>
+        <div class="stage-chips"></div>
+      </div>
+      <p class="pname"></p>
       <div class="badges"></div>
-      <div class="locdetail"></div>
+      <div class="names-host"></div>
+    </header>
+
+    <div class="tabs" role="tablist" aria-label="Protein sections">
+      <button class="tab on" role="tab" aria-selected="true" data-tab="overview">Overview &amp; Complexes</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="structure">3D Structure</button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="interactions">Interactions <span class="tab-n"></span></button>
+      <button class="tab" role="tab" aria-selected="false" data-tab="literature">Literature <span class="tab-lit-n"></span></button>
+    </div>
+
+    <section class="tab-panel on" data-panel="overview">
+      <div class="overview-grid">
+        <div class="card card-fn" hidden>
+          <h2>Function</h2>
+          <div class="fn-body"></div>
+        </div>
+        <div class="card card-loc">
+          <h2>Subcellular Localization &amp; Provenance</h2>
+          <div class="locdetail"></div>
+        </div>
+      </div>
+      <div class="complexes-host"></div>
+      <div class="doc-interactions-host"></div>
+      <div class="ext-host"></div>
     </section>
 
-    <section class="struct">
-      <h2>Structure</h2>
-      <div class="viewerbox">
-        <div class="viewer"></div>
-        <div class="vstatus">loading structure&hellip;</div>
+    <section class="tab-panel" data-panel="structure">
+      <div class="card">
+        <div class="card-head-row">
+          <h2>AlphaFold Predicted Structure</h2>
+          <a class="btn afdb" target="_blank" rel="noopener">AlphaFold DB &nearr;</a>
+        </div>
+        <div class="viewerbox">
+          <div class="viewer"></div>
+          <div class="vstatus">loading structure&hellip;</div>
+        </div>
+        <div class="vcontrols">
+          <label>Surface <input class="opac" type="range" min="0" max="100" value="55"></label>
+          <label><input class="chk-cartoon" type="checkbox" checked> Backbone</label>
+          <label><input class="chk-spin" type="checkbox"> Spin</label>
+          <span class="vmode">
+            <button class="btn mode on" type="button" data-mode="segment">By segment</button><button class="btn mode" type="button" data-mode="plddt">By pLDDT</button>
+          </span>
+        </div>
+        <div class="seglegend"></div>
       </div>
-      <div class="vcontrols">
-        <label>surface <input class="opac" type="range" min="0" max="100" value="55"></label>
-        <label><input class="chk-cartoon" type="checkbox" checked> backbone</label>
-        <label><input class="chk-spin" type="checkbox"> spin</label>
-        <span class="vmode">
-          <button class="btn mode on" data-mode="segment">by segment</button><button class="btn mode" data-mode="plddt">by pLDDT</button>
-        </span>
-        <a class="btn afdb" target="_blank" rel="noopener">AFDB entry</a>
-      </div>
-      <div class="seglegend"></div>
     </section>
 
-    <section class="inter">
-      <h2>Interactions</h2>
-      <div class="srcfilter"></div>
-      <div class="itables"></div>
+    <section class="tab-panel" data-panel="interactions">
+      <div class="card">
+        <h2>Genetic &amp; Physical Interactions</h2>
+        <p class="panel-note">Every row retains its original dataset; scores are not merged across non-commensurable assays.</p>
+        <div class="srcfilter"></div>
+        <div class="itables"></div>
+      </div>
+    </section>
+
+    <section class="tab-panel" data-panel="literature">
+      <div class="rev-host"></div>
+      <div class="refs-host"></div>
     </section>
   </article>
 </template>
 
 <template id="tpl-complex">
   <article class="cxpage">
-    <h1><span class="cxname"></span> <span class="cxaka"></span></h1>
-    <p class="cxdoes"></p>
+    <div class="breadcrumb">
+      <a href="#map" class="back-link">&larr; Envelope Map</a>
+      <span class="bc-sep">/</span>
+      <span>AlphaFold 3 Complex</span>
+    </div>
 
-    <section class="cxstruct">
-      <h2>Components</h2>
+    <header class="entity-header">
+      <div class="entity-title-row">
+        <h1><span class="cxname"></span> <span class="cxaka"></span></h1>
+        <span class="badge topo cxstage-badge"></span>
+      </div>
+      <p class="cxdoes"></p>
+    </header>
+
+    <section class="card cxstruct">
+      <h2>Predicted Assembly &amp; Components</h2>
       <div class="cxsplit">
         <div class="viewerbox">
           <div class="viewer"></div>
@@ -94,26 +164,28 @@
         <div class="cxmembers"></div>
       </div>
       <div class="vcontrols">
-        <label>surface <input class="opac" type="range" min="0" max="100" value="60"></label>
-        <label><input class="chk-all" type="checkbox"> surfaces for all</label>
-        <label><input class="chk-spin" type="checkbox"> spin</label>
-        <span class="vhint">point at a component to fill it in &middot; click to open its page</span>
+        <label>Surface <input class="opac" type="range" min="0" max="100" value="60"></label>
+        <label><input class="chk-all" type="checkbox"> Surfaces for all</label>
+        <label><input class="chk-spin" type="checkbox"> Spin</label>
+        <span class="vhint">Hover a component to highlight &middot; click to open its page</span>
       </div>
       <p class="cxstoich"></p>
       <p class="cxnote"></p>
       <div class="cxiface"></div>
     </section>
 
-    <section class="cxabout">
-      <h2>What it does</h2>
-      <p class="cxdetail"></p>
-      <div class="cxsrc"></div>
-    </section>
+    <div class="cx-lower-grid">
+      <section class="card cxabout">
+        <h2>Biological Role</h2>
+        <p class="cxdetail"></p>
+        <div class="cxsrc"></div>
+      </section>
 
-    <section class="cxedges">
-      <h2>Interactions between these components</h2>
-      <div class="cxetables"></div>
-    </section>
+      <section class="card cxedges">
+        <h2>Screen Interactions Among Components</h2>
+        <div class="cxetables"></div>
+      </section>
+    </div>
   </article>
 </template>
 
