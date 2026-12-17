@@ -182,6 +182,19 @@ if os.path.exists(readme):
 else:
     check('README states the current protein and reference counts', [], unchecked=1)
 
+# --- the note and the record must quote the same score --------------------
+# A complex whose assembly note says one ipTM while its af3_result says
+# another is two shipped statements disagreeing about the model on screen.
+bad, unchecked = [], 0
+for cid, c in cx.items():
+    m = re.search(r'interface pTM ([0-9]*\.?[0-9]+)', c.get('assembly_note') or '')
+    rec = (c.get('af3_result') or {}).get('iptm')
+    if m is None or rec is None:
+        unchecked += 1; continue
+    if abs(float(m.group(1)) - float(rec)) > 1e-9:
+        bad.append(f'{cid}: note says {m.group(1)}, af3_result.iptm says {rec}')
+check('the assembly note and the record quote the same ipTM', bad, unchecked)
+
 # --- report ---------------------------------------------------------------
 width = max(len(n) for n, _, _ in results)
 failed = 0

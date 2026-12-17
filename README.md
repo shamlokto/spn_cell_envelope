@@ -191,7 +191,7 @@ per-protein result. Descriptions are paraphrased, not quoted.
 |---|---|---|
 | FtsW-PBP2x | 2 | 0.86 |
 | RodA-PBP2b | 2 | 0.84 |
-| DivIB-DivIC-FtsL (the FtsQLB homolog) | 3 | 0.62 |
+| DivIB-DivIC-FtsL (the FtsQLB homolog) | 3 | 0.63 |
 | FtsEX-PcsB | 4 | 0.58 |
 | Rod complex (elongasome) | 6 | 0.52 |
 | GarP-PBP1a | 2 | 0.45 |
@@ -270,7 +270,7 @@ A0A0H2ZP28 unnamed and gives its length as 238, against the 271 aa recorded here
 ## Verification
 
 `tools/audit.py` is the standing check: run `python3 tools/audit.py`, which exits
-non-zero on any failure. **29/29 checks pass over 61 proteins, 6 complexes and 44
+non-zero on any failure. **31/31 checks pass over 61 proteins, 6 complexes and 44
 references.** Every check is written so that missing evidence fails — a check that
 cannot be performed reports UNCHECKED and counts as a failure, never as a pass. That
 rule exists because an earlier ad-hoc version of this audit reported "0 mismatches"
