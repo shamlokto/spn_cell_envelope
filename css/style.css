@@ -652,6 +652,46 @@ body.locked .search-wrap { visibility: hidden; }
   font-size: 14.5px;
   max-width: 82ch;
 }
+.tldr-box {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 8px 0 12px;
+  padding: 9px 13px;
+  background: var(--accent-soft);
+  border-left: 3px solid var(--accent);
+  border-radius: 0 7px 7px 0;
+  font-size: 13.5px;
+  color: var(--text);
+}
+.tldr-box[hidden] { display: none; }
+.tldr-tag {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  flex-shrink: 0;
+}
+.facts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px 18px;
+}
+.fact-item .fact-k {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 3px;
+}
+.fact-item .fact-v {
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--text);
+}
+.partner-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 2px; }
 
 .badges { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .badge {

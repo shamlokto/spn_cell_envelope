@@ -701,6 +701,26 @@ function interactionTables(root, g) {
   draw();
 }
 
+function quickFactsBlock(g) {
+  const f = g.quick_facts;
+  if (!f) return '';
+  const partners = (f.key_partners || []).map((name) => {
+    const known = Object.values(DB.genes).find((x) => x.gene.toLowerCase() === name.toLowerCase());
+    return known
+      ? `<a class="cmem" href="#${encodeURIComponent(known.gene)}"><em>${esc(known.gene)}</em></a>`
+      : `<span class="cmem"><em>${esc(name)}</em></span>`;
+  }).join('');
+  return `<section class="card card-facts">
+    <h2>Quick Facts</h2>
+    <div class="facts-grid">
+      ${f.essentiality ? `<div class="fact-item"><div class="fact-k">Essentiality (D39)</div><div class="fact-v">${em(f.essentiality)}</div></div>` : ''}
+      ${f.phenotype ? `<div class="fact-item"><div class="fact-k">Deletion / Depletion Phenotype</div><div class="fact-v">${em(f.phenotype)}</div></div>` : ''}
+      ${partners ? `<div class="fact-item"><div class="fact-k">Key Partners</div><div class="partner-chips">${partners}</div></div>` : ''}
+      ${f.clinical_note ? `<div class="fact-item"><div class="fact-k">Antibiotic / Host Relevance</div><div class="fact-v">${em(f.clinical_note)}</div></div>` : ''}
+    </div>
+  </section>`;
+}
+
 function showGene(locus) {
   const g = DB.genes[locus];
   if (!g) return false;
@@ -725,9 +745,15 @@ function showGene(locus) {
     + (g.name_unverified ? '<span class="unverified">name unverified</span>' : '')
     + (g.name_provenance ? `<div class="name-prov locdetail">${esc(g.name_provenance)}</div>` : '');
 
+  if (g.tldr) {
+    $('.tldr-box', root).hidden = false;
+    $('.tldr-text', root).innerHTML = em(g.tldr);
+  }
+
   const loc = localizationBlock(g);
   $('.badges', root).innerHTML = `<span class="badge">${esc(CAT_LABEL[g.category] || g.category)}</span>` + loc.badges;
   $('.names-host', root).innerHTML = namesBlock(g);
+  $('.facts-host', root).innerHTML = quickFactsBlock(g);
   $('.card-loc .locdetail', root).innerHTML = loc.detail;
 
   if (g.function) {

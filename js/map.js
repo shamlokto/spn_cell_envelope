@@ -708,7 +708,7 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
       title: `${geneObj.gene}`,
       locus: geneObj.locus,
       sub: `${spec.zone} · ${topoStr}`,
-      body: (geneObj.protein_name || geneObj.function || '').replace(/\*/g, '').slice(0, 140),
+      body: (geneObj.tldr || geneObj.protein_name || geneObj.function || '').replace(/\*/g, '').slice(0, 160),
       hint: 'Click to open protein page & 3D AlphaFold structure',
     }));
     g.addEventListener('mousemove', moveTooltip);
