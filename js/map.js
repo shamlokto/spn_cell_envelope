@@ -81,7 +81,7 @@ export const MAP_NODES = [
   { gene: 'rodA',   x: 148, y: 308, shape: 'seds',       tm: 10, zone: 'Peripheral elongasome', group: 'elongasome' },
   { gene: 'pbp2b',  x: 192, y: 266, shape: 'bpbp',       tm: 1,  zone: 'Peripheral elongasome', group: 'PBP' },
   { gene: 'mreC',   x: 238, y: 266, shape: 'stalk',      tm: 1,  zone: 'Peripheral elongasome', group: 'elongasome' },
-  { gene: 'mreD',   x: 276, y: 308, shape: 'multiTM4',   tm: 4,  zone: 'Peripheral elongasome', group: 'elongasome' },
+  { gene: 'mreD',   x: 276, y: 308, shape: 'multiTM',    tm: 6,  zone: 'Peripheral elongasome', group: 'elongasome' },
   { gene: 'rodZ',   x: 316, y: 306, shape: 'bitopic',    tm: 1,  zone: 'Peripheral elongasome', group: 'elongasome' },
   { gene: 'copD',   x: 364, y: 298, shape: 'bitopicTop', tm: 1,  zone: 'Peripheral elongasome', group: 'elongasome' },
   { gene: 'mpgA',   x: 400, y: 274, shape: 'lyaseTM',    tm: 1,  zone: 'Peripheral elongasome', group: 'elongasome' },
@@ -141,7 +141,7 @@ export const MAP_NODES = [
   { gene: 'lytA',   x: 330, y: 124, shape: 'cbp',        tm: 0,  zone: 'Cell-surface PG hydrolase (autolysin)', group: 'hydrolase' },
   { gene: 'lytC',   x: 418, y: 124, shape: 'cbp',        tm: 0,  zone: 'Cell-surface PG hydrolase', group: 'hydrolase' },
   { gene: 'cbpD',   x: 1018, y: 124, shape: 'cbp',       tm: 0,  zone: 'Cell-surface PG hydrolase (fratricide)', group: 'hydrolase' },
-  { gene: 'mpgB',   x: 1098, y: 144, shape: 'lyaseExo',  tm: 0,  zone: 'Secreted PG lyase', group: 'hydrolase' },
+  { gene: 'mpgB',   x: 1098, y: 144, shape: 'lyaseExo',  tm: 1,  zone: 'Membrane-anchored PG muramidase', group: 'hydrolase' },
 
   // ---- ZONE D: CYTOPLASMIC PG PRECURSOR BIOSYNTHESIS (lower-left, y = 550..680) ----
   { gene: 'murA',   x: 78,  y: 590, shape: 'enzyme',     tm: 0,  zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
@@ -152,7 +152,7 @@ export const MAP_NODES = [
   { gene: 'murE',   x: 354, y: 618, shape: 'enzyme',     tm: 0,  zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
   { gene: 'murF',   x: 422, y: 618, shape: 'enzyme',     tm: 0,  zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
   { gene: 'ddl',    x: 422, y: 672, shape: 'globSm',     tm: 0,  zone: 'D-Ala-D-Ala ligase (feeds MurF)', group: 'PG_synthesis' },
-  { gene: 'mraY',   x: 140, y: 468, shape: 'multiTM',    tm: 9,  zone: 'Lipid I synthesis (membrane)', group: 'PG_synthesis' },
+  { gene: 'mraY',   x: 140, y: 468, shape: 'multiTM',    tm: 10, zone: 'Lipid I synthesis (membrane)', group: 'PG_synthesis' },
   { gene: 'murG',   x: 222, y: 470, shape: 'periphMem',  tm: 0,  zone: 'Lipid II synthesis (inner leaflet)', group: 'PG_synthesis' },
   { gene: 'murM',   x: 304, y: 472, shape: 'enzyme',     tm: 0,  zone: 'Lipid II peptide branching', group: 'PG_modification' },
   { gene: 'murN',   x: 374, y: 472, shape: 'enzyme',     tm: 0,  zone: 'Lipid II peptide branching', group: 'PG_modification' },
