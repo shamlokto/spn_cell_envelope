@@ -114,10 +114,12 @@
           <label>Surface <input class="opac" type="range" min="0" max="100" value="55"></label>
           <label><input class="chk-cartoon" type="checkbox" checked> Backbone</label>
           <label><input class="chk-spin" type="checkbox"> Spin</label>
+          <label class="lbl-wrap" hidden><input class="chk-labels" type="checkbox" checked> 3D labels</label>
           <span class="vmode">
-            <button class="btn mode on" type="button" data-mode="segment">By segment</button><button class="btn mode" type="button" data-mode="plddt">By pLDDT</button>
+            <button class="btn mode on" type="button" data-mode="segment">By segment</button><button class="btn mode" type="button" data-mode="domain">By domain</button><button class="btn mode" type="button" data-mode="plddt">By pLDDT</button>
           </span>
         </div>
+        <div class="dombar" hidden></div>
         <div class="seglegend"></div>
       </div>
     </section>

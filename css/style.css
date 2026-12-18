@@ -804,9 +804,78 @@ body.locked .search-wrap { visibility: hidden; }
 .vcontrols label { display: inline-flex; align-items: center; gap: 6px; }
 .vcontrols input[type=range] { width: 110px; accent-color: var(--accent); }
 .vmode { display: inline-flex; }
-.vmode .btn { border-radius: 0; }
-.vmode .btn:first-child { border-radius: 7px 0 0 7px; }
-.vmode .btn:last-child { border-radius: 0 7px 7px 0; border-left: none; }
+.vmode .btn { border-radius: 0; border-left: none; }
+.vmode .btn:first-child { border-radius: 7px 0 0 7px; border-left: 1px solid var(--line-strong); }
+.vmode .btn:last-child { border-radius: 0 7px 7px 0; }
+.vmode .btn.on { border-left: 1px solid var(--accent); }
+.lbl-wrap[hidden], .dombar[hidden] { display: none; }
+
+/* 1D N->C domain architecture strip */
+.dombar {
+  margin-top: 14px;
+  padding: 10px 12px 12px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+}
+.dombar-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  font-family: var(--mono);
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.dombar-track {
+  position: relative;
+  height: 26px;
+  display: flex;
+  align-items: center;
+}
+.dombar-line {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--line-strong);
+  border-radius: 2px;
+}
+.dombar-seg {
+  position: absolute;
+  height: 22px;
+  border-radius: 5px;
+  color: #fff;
+  font: 600 10.5px/22px var(--sans);
+  padding: 0 5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  transition: transform 0.12s, box-shadow 0.12s, opacity 0.15s;
+}
+.dombar-seg:hover, .dombar-seg.lit {
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+  z-index: 3;
+}
+.dombar-seg.dim { opacity: 0.35; }
+.seglegend .dom-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.seglegend .dom-chip:hover, .seglegend .dom-chip.lit {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.seglegend .dom-chip a { font-family: var(--mono); font-size: 11px; }
 .seglegend {
   display: flex;
   flex-wrap: wrap;

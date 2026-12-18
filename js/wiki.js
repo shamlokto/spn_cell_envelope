@@ -8,6 +8,10 @@ import { renderEnvelopeMap, getGeneMapZone } from './map.js';
 const SEG_COL = {
   cytoplasmic: '#5b8ff9', tm: '#f0a83c', extracytoplasmic: '#4eb884', signal: '#c574d1',
 };
+const DOM_PALETTE = [
+  '#4e9af1', '#e88b3a', '#44b887', '#c574d1', '#e05c65', '#4ec3cf', '#c4b84b', '#9882f2',
+];
+const DOM_LINKER = '#5d6778';
 const SEG_LABEL = {
   cytoplasmic: 'cytoplasmic', tm: 'transmembrane',
   extracytoplasmic: 'extracytoplasmic', signal: 'signal peptide',
@@ -59,9 +63,69 @@ async function fetchStructure(gene) {
   return null;
 }
 
+function domainColorMap(gene) {
+  const map = new Map();
+  let idx = 0;
+  for (const d of (gene.domains || [])) {
+    const key = d.id || d.name;
+    if (!map.has(key)) {
+      map.set(key, DOM_PALETTE[idx % DOM_PALETTE.length]);
+      idx++;
+    }
+  }
+  return map;
+}
+
+function addDomainLabels(gene, colMap, focusKey) {
+  if (!VIEW) return;
+  const doms = gene.domains || [];
+  if (!doms.length) return;
+
+  // Group by InterPro id so long tandem repeat arrays (>6 copies, e.g. LytB) get one clean label
+  const byId = new Map();
+  for (const d of doms) {
+    const k = d.id || d.name;
+    if (!byId.has(k)) byId.set(k, []);
+    byId.get(k).push(d);
+  }
+
+  for (const [k, list] of byId.entries()) {
+    if (focusKey && focusKey !== k) continue;
+    const col = colMap.get(k) || DOM_PALETTE[0];
+    const collapse = list.length > 5;
+    const targets = collapse
+      ? [{ short: `${list[0].short || list[0].name} (${list.length}×)`,
+           start: Math.min(...list.map((x) => x.start)),
+           end: Math.max(...list.map((x) => x.end)) }]
+      : list.map((d, i) => ({
+          short: list.length > 1 ? `${d.short || d.name} ${i + 1}` : (d.short || d.name),
+          start: d.start,
+          end: d.end,
+        }));
+
+    for (const t of targets) {
+      const atoms = VIEW.selectedAtoms({ resi: `${t.start}-${t.end}`, atom: 'CA' });
+      if (!atoms || !atoms.length) continue;
+      let sx = 0, sy = 0, sz = 0;
+      for (const a of atoms) { sx += a.x; sy += a.y; sz += a.z; }
+      const n = atoms.length;
+      VIEW.addLabel(t.short, {
+        position: { x: sx / n, y: sy / n, z: sz / n },
+        backgroundColor: col,
+        fontColor: '#ffffff',
+        fontSize: 11,
+        backgroundOpacity: 0.88,
+        borderRadius: 4,
+        inFront: true,
+      });
+    }
+  }
+}
+
 function styleViewer(gene, opts) {
   if (!VIEW) return;
   VIEW.removeAllSurfaces();
+  VIEW.removeAllLabels();
   VIEW.setStyle({}, {});
   const op = opts.opacity;
 
@@ -69,6 +133,27 @@ function styleViewer(gene, opts) {
     if (opts.cartoon) VIEW.setStyle({}, { cartoon: { colorfunc: (a) => plddtColor(a.b) } });
     if (op > 0) VIEW.addSurface($3Dmol.SurfaceType.VDW,
       { opacity: op, colorfunc: (a) => plddtColor(a.b) });
+  } else if (opts.mode === 'domain') {
+    const doms = gene.domains || [];
+    const colMap = domainColorMap(gene);
+    // Base linker/unannotated color
+    if (opts.cartoon) {
+      VIEW.setStyle({}, { cartoon: { color: DOM_LINKER, opacity: opts.focusDomain ? 0.45 : 0.85 } });
+    }
+    if (op > 0 && !opts.focusDomain) {
+      VIEW.addSurface($3Dmol.SurfaceType.VDW, { opacity: op * 0.35, color: DOM_LINKER });
+    }
+    // Paint each domain on top (narrower domains last so nested/specific domains remain visible)
+    const ordered = doms.slice().sort((a, b) => (b.end - b.start) - (a.end - a.start));
+    for (const d of ordered) {
+      const key = d.id || d.name;
+      const col = colMap.get(key) || DOM_PALETTE[0];
+      const lit = !opts.focusDomain || opts.focusDomain === key;
+      const sel = { resi: `${d.start}-${d.end}` };
+      if (opts.cartoon) VIEW.setStyle(sel, { cartoon: { color: lit ? col : DOM_LINKER, opacity: lit ? 1 : 0.35 } });
+      if (op > 0 && lit) VIEW.addSurface($3Dmol.SurfaceType.VDW, { opacity: op, color: col }, sel);
+    }
+    if (opts.labels) addDomainLabels(gene, colMap, opts.focusDomain);
   } else {
     for (const s of gene.segments) {
       const sel = { resi: `${s.start}-${s.end}` };
@@ -95,7 +180,9 @@ async function mountViewer(root, gene) {
   const opts = {
     opacity: $('.opac', root).valueAsNumber / 100,
     cartoon: $('.chk-cartoon', root).checked,
+    labels: $('.chk-labels', root)?.checked ?? true,
     mode: 'segment',
+    focusDomain: null,
   };
   const redraw = () => styleViewer(gene, opts);
 
@@ -104,26 +191,120 @@ async function mountViewer(root, gene) {
   VIEW.render();
   status.textContent = '';
 
+  const lblWrap = $('.lbl-wrap', root);
+  const syncDomainUi = () => {
+    if (lblWrap) lblWrap.hidden = opts.mode !== 'domain';
+    renderDomainBar(root, gene, opts, redraw);
+    renderSegLegend(root, gene, opts, redraw);
+  };
+
   $('.opac', root).oninput = (e) => { opts.opacity = e.target.valueAsNumber / 100; redraw(); };
   $('.chk-cartoon', root).onchange = (e) => { opts.cartoon = e.target.checked; redraw(); };
   $('.chk-spin', root).onchange = (e) => { VIEW.spin(e.target.checked ? 'y' : false); };
+  if ($('.chk-labels', root)) {
+    $('.chk-labels', root).onchange = (e) => { opts.labels = e.target.checked; redraw(); };
+  }
   root.querySelectorAll('.mode').forEach((b) => {
     b.onclick = () => {
       root.querySelectorAll('.mode').forEach((o) => o.classList.toggle('on', o === b));
       opts.mode = b.dataset.mode;
+      opts.focusDomain = null;
       redraw();
-      renderSegLegend(root, gene, opts.mode);
+      syncDomainUi();
+    };
+  });
+  syncDomainUi();
+}
+
+function renderDomainBar(root, gene, opts, redraw) {
+  const bar = $('.dombar', root);
+  if (!bar) return;
+  if (opts.mode !== 'domain') { bar.hidden = true; return; }
+  const doms = gene.domains || [];
+  if (!doms.length) {
+    bar.hidden = false;
+    bar.innerHTML = '<div class="locdetail">No InterPro domain boundaries annotated for this protein.</div>';
+    return;
+  }
+  const len = gene.aa_uniprot || gene.aa || 1;
+  const colMap = domainColorMap(gene);
+  const segs = doms.map((d) => {
+    const key = d.id || d.name;
+    const col = colMap.get(key) || DOM_PALETTE[0];
+    const left = Math.max(0, ((d.start - 1) / len) * 100);
+    const width = Math.max(2.2, ((d.end - d.start + 1) / len) * 100);
+    const lit = opts.focusDomain === key;
+    const dim = opts.focusDomain && !lit;
+    return `<div class="dombar-seg${lit ? ' lit' : ''}${dim ? ' dim' : ''}" data-dom="${esc(key)}"
+      style="left:${left.toFixed(2)}%;width:${Math.min(100 - left, width).toFixed(2)}%;background:${col}"
+      title="${esc(d.name)} (${d.start}–${d.end}) — click to focus">${esc(d.short || d.name)}</div>`;
+  }).join('');
+
+  bar.hidden = false;
+  bar.innerHTML = `
+    <div class="dombar-head"><span>N (1)</span><span>Domain organization (click a domain to isolate in 3D)</span><span>C (${len} aa)</span></div>
+    <div class="dombar-track"><div class="dombar-line"></div>${segs}</div>`;
+
+  bar.querySelectorAll('.dombar-seg').forEach((el) => {
+    el.onclick = () => {
+      const k = el.dataset.dom;
+      opts.focusDomain = opts.focusDomain === k ? null : k;
+      redraw();
+      renderDomainBar(root, gene, opts, redraw);
+      renderSegLegend(root, gene, opts, redraw);
     };
   });
 }
 
-function renderSegLegend(root, gene, mode) {
+function renderSegLegend(root, gene, optsOrMode, redraw) {
   const el = $('.seglegend', root);
+  const mode = typeof optsOrMode === 'string' ? optsOrMode : optsOrMode.mode;
+  const opts = typeof optsOrMode === 'string' ? null : optsOrMode;
   if (mode === 'plddt') {
     el.innerHTML = [[90, 'very high (≥90)'], [70, 'confident (70–90)'],
                     [50, 'low (50–70)'], [0, 'very low (&lt;50)']]
       .map(([b, t]) => `<span><i class="sw" style="background:${plddtColor(b)}"></i>${t}</span>`)
       .join('') + '<span>pLDDT from model B-factor column.</span>';
+    return;
+  }
+  if (mode === 'domain') {
+    const doms = gene.domains || [];
+    if (!doms.length) {
+      el.innerHTML = '<span>No InterPro domains recorded for this entry.</span>';
+      return;
+    }
+    const colMap = domainColorMap(gene);
+    const grouped = new Map();
+    for (const d of doms) {
+      const k = d.id || d.name;
+      if (!grouped.has(k)) grouped.set(k, { ...d, ranges: [] });
+      grouped.get(k).ranges.push(`${d.start}–${d.end}`);
+    }
+    const hasIpn = doms.some((d) => d.source === 'InterPro-N');
+    el.innerHTML = [...grouped.entries()].map(([k, d]) => {
+      const col = colMap.get(k) || DOM_PALETTE[0];
+      const lit = opts && opts.focusDomain === k;
+      const link = d.id && d.id.startsWith('IPR')
+        ? ` <a href="https://www.ebi.ac.uk/interpro/entry/InterPro/${esc(d.id)}/" target="_blank" rel="noopener" onclick="event.stopPropagation()">${esc(d.id)}</a>`
+        : '';
+      return `<span class="dom-chip${lit ? ' lit' : ''}" data-dom="${esc(k)}">
+        <i class="sw" style="background:${col}"></i>
+        <strong>${esc(d.short || d.name)}</strong> (${esc(d.ranges.join(', '))})${link}
+      </span>`;
+    }).join('') + `<span><i class="sw" style="background:${DOM_LINKER}"></i>inter-domain / linker</span>`
+      + `<span>Domains from EMBL-EBI InterPro${hasIpn ? ' (InterPro-N deep-learning prediction)' : ''}.</span>`;
+
+    if (opts && redraw) {
+      el.querySelectorAll('.dom-chip').forEach((chip) => {
+        chip.onclick = () => {
+          const k = chip.dataset.dom;
+          opts.focusDomain = opts.focusDomain === k ? null : k;
+          redraw();
+          renderDomainBar(root, gene, opts, redraw);
+          renderSegLegend(root, gene, opts, redraw);
+        };
+      });
+    }
     return;
   }
   const kinds = [...new Set(gene.segments.map((s) => s.kind))];
