@@ -16,10 +16,12 @@ const SEG_LABEL = {
   cytoplasmic: 'cytoplasmic', tm: 'transmembrane',
   extracytoplasmic: 'extracytoplasmic', signal: 'signal peptide',
 };
-const CAT_ORDER = ['divisome', 'elongasome', 'PBP', 'PG_synthesis', 'PG_modification', 'hydrolase'];
+const CAT_ORDER = ['divisome', 'elongasome', 'PBP', 'PG_synthesis', 'PG_modification', 'hydrolase', 'teichoic_acid', 'capsule'];
 const CAT_LABEL = {
   divisome: 'Divisome', elongasome: 'Elongasome', PBP: 'Penicillin-binding proteins',
-  PG_synthesis: 'PG precursor synthesis', PG_modification: 'PG modification', hydrolase: 'PG hydrolases',
+  PG_synthesis: 'PG precursor & Und-P cycle', PG_modification: 'PG modification & sorting',
+  hydrolase: 'PG hydrolases', teichoic_acid: 'Teichoic acid & choline',
+  capsule: 'Serotype 2 capsule (cps2)',
 };
 const SRC_ORDER = ['Sup-seq', 'Dual Tn-seq (strict)', 'Dual Tn-seq',
                    'Dual CRISPRi-seq (Veening)', 'RB-TnSeq', 'STRING'];

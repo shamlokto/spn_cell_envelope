@@ -9,9 +9,11 @@ export const GROUP_COLORS = {
   divisome:        { fill: '#2c6aa0', stroke: '#1d4970', light: '#e4f0fa', label: 'Divisome & Z-ring' },
   elongasome:      { fill: '#2b8a6e', stroke: '#1c5e4a', light: '#e2f4ee', label: 'Elongasome (peripheral)' },
   PBP:             { fill: '#c4642d', stroke: '#8c4119', light: '#fcece3', label: 'PBPs & regulators' },
-  PG_synthesis:    { fill: '#7c5aa6', stroke: '#553a78', light: '#f1eaf9', label: 'PG precursors' },
-  PG_modification: { fill: '#b58420', stroke: '#7d5911', light: '#fbf3df', label: 'Envelope modification' },
+  PG_synthesis:    { fill: '#7c5aa6', stroke: '#553a78', light: '#f1eaf9', label: 'PG precursors & Und-P' },
+  PG_modification: { fill: '#b58420', stroke: '#7d5911', light: '#fbf3df', label: 'PG modification & sorting' },
   hydrolase:       { fill: '#b84359', stroke: '#822839', light: '#fbe7eb', label: 'PG hydrolases' },
+  teichoic_acid:   { fill: '#258596', stroke: '#175a66', light: '#e2f3f6', label: 'Teichoic acid & choline' },
+  capsule:         { fill: '#8e4a8c', stroke: '#5d2b5c', light: '#f5e8f5', label: 'Serotype 2 capsule (cps2)' },
 };
 
 // Cell-cycle stages (Briggs et al. 2021)
@@ -19,8 +21,8 @@ export const STAGES = [
   {
     id: 'all',
     label: 'Full Envelope',
-    short: 'All 61',
-    caption: 'Complete spatial overview of the 61 proteins and 6 AlphaFold 3 complexes across the dividing ovococcal envelope. Click any molecule or complex halo to inspect its page.',
+    short: 'All 97',
+    caption: 'Complete spatial overview of all 97 S. pneumoniae D39 (serotype 2) cell-envelope proteins and 6 AlphaFold 3 complexes. Click any molecule or complex halo to inspect its page.',
     genes: null, // all active
     complexes: null,
   },
@@ -28,35 +30,38 @@ export const STAGES = [
     id: 'stage1',
     label: '1. Site Selection & Z-Ring',
     short: 'Early',
-    caption: 'MapZ marks the equatorial division site and guides FtsZ protofilaments tethered to the membrane by FtsA, SepF, EzrA, and ZapA; CcrZ and RocS couple chromosome replication and segregation to midcell.',
-    genes: ['mapZ', 'ftsZ', 'ftsA', 'sepF', 'ezrA', 'zapA', 'divIVA', 'ccrZ', 'rocS', 'khpA', 'khpB', 'engB'],
+    caption: 'MapZ marks the equatorial division site and guides FtsZ protofilaments tethered by FtsA, SepF, EzrA, and ZapA; CcrZ, RocS, ParB, and SMC couple chromosome replication and segregation to midcell.',
+    genes: ['mapZ', 'ftsZ', 'ftsA', 'sepF', 'ezrA', 'zapA', 'divIVA', 'ccrZ', 'rocS', 'parB', 'smc', 'khpA', 'khpB', 'engB'],
     complexes: [],
   },
   {
     id: 'stage2',
     label: '2. Peripheral Elongation',
     short: 'Elongation',
-    caption: 'The elongasome (RodA–PBP2b with MreC, MreD, RodZ, CozEa) operates in the outer midcell ring alongside CopD, MpgA, and class A PBPs (PBP1a–GarP, PBP2a–MacP, PBP1b), fed by cytoplasmic Mur precursor enzymes.',
-    genes: ['rodA', 'pbp2b', 'mreC', 'mreD', 'rodZ', 'cozEa', 'copD', 'mpgA',
-            'pbp1a', 'garP', 'pbp2a', 'macP', 'pbp1b', 'stkP', 'gpsB',
-            'murA', 'murZ', 'murB', 'murC', 'murD', 'murE', 'murF', 'ddl', 'mraY', 'murG', 'murM', 'murN'],
+    caption: 'The elongasome (RodA–PBP2b, MreCD, RodZ, CozEa/b, CopD, MpgA) and class A PBPs expand the outer midcell ring, fueled by Glm/Mur/Alr/MurI precursors, Lipid II amidation (MurT/GatD) & flipping (MurJ), and the Und-P cycle.',
+    genes: ['rodA', 'pbp2b', 'mreC', 'mreD', 'rodZ', 'cozEa', 'cozEb', 'copD', 'mpgA',
+            'pbp1a', 'garP', 'pbp2a', 'macP', 'pbp1b', 'stkP', 'phpP', 'gpsB',
+            'glmS', 'glmM', 'glmU', 'alr', 'murI', 'murA', 'murZ', 'murB', 'murC', 'murD', 'murE', 'murF', 'ddl',
+            'mraY', 'murG', 'murT', 'gatD', 'murM', 'murN', 'murJ', 'uppS', 'uppP', 'uptA'],
     complexes: ['rod-complex', 'roda-pbp2b', 'garp-pbp1a'],
   },
   {
     id: 'stage3',
-    label: '3. Septal Constriction',
+    label: '3. Septal Constriction & Polymers',
     short: 'Septation',
-    caption: 'The inner septal ring (FtsW–PBP2x regulated by DivIB–DivIC–FtsL, StkP, and GpsB) synthesizes the cross-wall inward as FtsK clears chromosomal DNA, while DacB/DacC trim peptides and PgdA/OatA/Dlt modify the wall.',
-    genes: ['ftsW', 'pbp2x', 'divIB', 'divIC', 'ftsL', 'stkP', 'gpsB', 'ftsZ', 'ftsA', 'ezrA', 'ftsK',
-            'dacB', 'dacC', 'pgdA', 'oatA', 'dltA', 'dltB', 'dltC', 'dltD'],
+    caption: 'The inner septal ring (FtsW–PBP2x, DivIB–DivIC–FtsL, StkP/PhpP, GpsB) closes the cross-wall alongside FtsK, while serotype 2 capsule (Cps2A–J), teichoic acids (Lic/Tar/Tac/LCPs), Dlt, PgdA, OatA, and SrtA mature the envelope.',
+    genes: ['ftsW', 'pbp2x', 'divIB', 'divIC', 'ftsL', 'stkP', 'phpP', 'gpsB', 'ftsZ', 'ftsA', 'ezrA', 'ftsK',
+            'dacB', 'dacC', 'pgdA', 'oatA', 'dltA', 'dltB', 'dltC', 'dltD', 'srtA',
+            'lytR', 'psr', 'tacL', 'tacF', 'licA', 'licB', 'licC', 'licD1', 'licD2', 'tarI', 'tarJ',
+            'cps2A', 'cps2B', 'cps2C', 'cps2D', 'cps2E', 'cps2H', 'cps2J'],
     complexes: ['ftsw-pbp2x', 'divibc-ftsl'],
   },
   {
     id: 'stage4',
     label: '4. Remodeling & Separation',
     short: 'Separation',
-    caption: 'FtsEX–PcsB cleaves septal peptidoglycan to drive constriction and splitting, while choline-binding hydrolases (LytB at poles, LytA, LytC, CbpD) and MpgB remodel the mature wall.',
-    genes: ['ftsE', 'ftsX', 'pcsB', 'lytA', 'lytB', 'lytC', 'cbpD', 'mpgB', 'divIVA', 'mapZ'],
+    caption: 'WalRK-regulated FtsEX–PcsB cleaves septal peptidoglycan to drive constriction and splitting, while choline-binding hydrolases (LytB at poles, LytA, LytC, CbpD) and MpgB remodel the mature wall.',
+    genes: ['walR', 'walK', 'ftsE', 'ftsX', 'pcsB', 'lytA', 'lytB', 'lytC', 'cbpD', 'mpgB', 'divIVA', 'mapZ'],
     complexes: ['ftsex-pcsb'],
   },
 ];
@@ -156,6 +161,50 @@ export const MAP_NODES = [
   { gene: 'murG',   x: 222, y: 470, shape: 'periphMem',  tm: 0,  zone: 'Lipid II synthesis (inner leaflet)', group: 'PG_synthesis' },
   { gene: 'murM',   x: 304, y: 472, shape: 'enzyme',     tm: 0,  zone: 'Lipid II peptide branching', group: 'PG_modification' },
   { gene: 'murN',   x: 374, y: 472, shape: 'enzyme',     tm: 0,  zone: 'Lipid II peptide branching', group: 'PG_modification' },
+
+  // ---- NEW UPPER-CYTOPLASM REGULATORS & CHROMOSOME PARTNERS (y = 588..672) ----
+  { gene: 'parB',   x: 548, y: 590, shape: 'glob',       tm: 0,  zone: 'Chromosome partitioning', group: 'divisome' },
+  { gene: 'smc',    x: 616, y: 590, shape: 'coiled',     tm: 0,  zone: 'Chromosome condensin', group: 'divisome' },
+  { gene: 'phpP',   x: 696, y: 590, shape: 'glob',       tm: 0,  zone: 'StkP cognate phosphatase', group: 'divisome' },
+  { gene: 'walK',   x: 766, y: 590, shape: 'bitopicBot', tm: 1,  zone: 'WalRK cell-wall TCS', group: 'divisome' },
+  { gene: 'walR',   x: 834, y: 590, shape: 'glob',       tm: 0,  zone: 'WalRK cell-wall TCS', group: 'divisome' },
+  { gene: 'cozEb',  x: 912, y: 590, shape: 'multiTM',    tm: 7,  zone: 'Elongasome paralog', group: 'elongasome' },
+
+  // ---- LOWER BAND PANEL 1: UPSTREAM PRECURSORS, LIPID II AMIDATION & UND-P CYCLE (x = 26..376, y = 720..940) ----
+  { gene: 'glmS',   x: 68,  y: 768, shape: 'enzyme',     tm: 0,  zone: 'UDP-GlcNAc biosynthesis', group: 'PG_synthesis' },
+  { gene: 'glmM',   x: 140, y: 768, shape: 'enzyme',     tm: 0,  zone: 'UDP-GlcNAc biosynthesis', group: 'PG_synthesis' },
+  { gene: 'glmU',   x: 212, y: 768, shape: 'enzyme',     tm: 0,  zone: 'UDP-GlcNAc biosynthesis', group: 'PG_synthesis' },
+  { gene: 'alr',    x: 284, y: 768, shape: 'enzyme',     tm: 0,  zone: 'D-Ala supply (feeds Ddl)', group: 'PG_synthesis' },
+  { gene: 'murI',   x: 344, y: 768, shape: 'enzyme',     tm: 0,  zone: 'D-Glu supply (feeds MurD)', group: 'PG_synthesis' },
+  { gene: 'murT',   x: 74,  y: 836, shape: 'enzyme',     tm: 0,  zone: 'Lipid II D-Glu amidation', group: 'PG_modification' },
+  { gene: 'gatD',   x: 146, y: 836, shape: 'enzyme',     tm: 0,  zone: 'Lipid II D-Glu amidation', group: 'PG_modification' },
+  { gene: 'murJ',   x: 230, y: 862, shape: 'seds',       tm: 13, zone: 'Lipid II flippase', group: 'PG_synthesis' },
+  { gene: 'uppS',   x: 74,  y: 904, shape: 'enzyme',     tm: 0,  zone: 'Und-PP lipid carrier synthase', group: 'PG_synthesis' },
+  { gene: 'uppP',   x: 294, y: 862, shape: 'multiTM',    tm: 8,  zone: 'Und-PP phosphatase (recycling)', group: 'PG_synthesis' },
+  { gene: 'uptA',   x: 350, y: 862, shape: 'multiTM4',   tm: 4,  zone: 'DedA Und-P flippase', group: 'PG_synthesis' },
+
+  // ---- LOWER BAND PANEL 2: TEICHOIC ACID (WTA / LTA) & CHOLINE PATHWAY (x = 396..776, y = 720..940) ----
+  { gene: 'licB',   x: 438, y: 778, shape: 'multiTM',    tm: 10, zone: 'Choline uptake permease', group: 'teichoic_acid' },
+  { gene: 'licA',   x: 506, y: 776, shape: 'enzyme',     tm: 0,  zone: 'Choline phosphorylation', group: 'teichoic_acid' },
+  { gene: 'licC',   x: 576, y: 776, shape: 'enzyme',     tm: 0,  zone: 'CDP-choline activation', group: 'teichoic_acid' },
+  { gene: 'licD1',  x: 648, y: 776, shape: 'enzyme',     tm: 0,  zone: 'TA phosphocholine transfer', group: 'teichoic_acid' },
+  { gene: 'licD2',  x: 722, y: 776, shape: 'enzyme',     tm: 0,  zone: 'TA phosphocholine transfer', group: 'teichoic_acid' },
+  { gene: 'tarJ',   x: 446, y: 874, shape: 'enzyme',     tm: 0,  zone: 'Ribitol-5-P synthesis', group: 'teichoic_acid' },
+  { gene: 'tarI',   x: 516, y: 874, shape: 'enzyme',     tm: 0,  zone: 'CDP-ribitol activation', group: 'teichoic_acid' },
+  { gene: 'tacF',   x: 586, y: 874, shape: 'seds',       tm: 14, zone: 'Teichoic acid flippase', group: 'teichoic_acid' },
+  { gene: 'tacL',   x: 644, y: 874, shape: 'multiTM',    tm: 10, zone: 'LTA glycolipid ligase', group: 'teichoic_acid' },
+  { gene: 'lytR',   x: 696, y: 874, shape: 'bitopicTop', tm: 1,  zone: 'LCP wall-polymer ligase', group: 'teichoic_acid' },
+  { gene: 'psr',    x: 744, y: 874, shape: 'bitopicTop', tm: 1,  zone: 'LCP wall-polymer ligase', group: 'teichoic_acid' },
+
+  // ---- LOWER BAND PANEL 3: SEROTYPE 2 CAPSULE (D39 cps2) & SORTASE (x = 796..1156, y = 720..940) ----
+  { gene: 'cps2E',  x: 840, y: 786, shape: 'multiTM4',   tm: 5,  zone: 'Capsule initiating transferase', group: 'capsule' },
+  { gene: 'cps2J',  x: 904, y: 786, shape: 'seds',       tm: 13, zone: 'Capsule Wzx flippase', group: 'capsule' },
+  { gene: 'cps2H',  x: 968, y: 786, shape: 'multiTM',    tm: 9,  zone: 'Capsule Wzy polymerase', group: 'capsule' },
+  { gene: 'cps2A',  x: 1034, y: 786, shape: 'bitopicTop', tm: 1, zone: 'Capsule LCP ligase', group: 'capsule' },
+  { gene: 'srtA',   x: 1110, y: 786, shape: 'bitopicTop', tm: 1, zone: 'LPxTG surface-protein sortase', group: 'PG_modification' },
+  { gene: 'cps2C',  x: 876, y: 884, shape: 'bitopic',    tm: 2,  zone: 'Capsule PCP-2B co-polymerase', group: 'capsule' },
+  { gene: 'cps2D',  x: 954, y: 888, shape: 'glob',       tm: 0,  zone: 'Capsule BY-kinase', group: 'capsule' },
+  { gene: 'cps2B',  x: 1034, y: 888, shape: 'glob',      tm: 0,  zone: 'Capsule tyrosine phosphatase', group: 'capsule' },
 ];
 
 function el(tag, attrs = {}, parent = null) {
@@ -428,9 +477,9 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
     <div class="map-page">
       <div class="map-hero">
         <div class="map-hero-text">
-          <div class="eyebrow">Streptococcus pneumoniae D39 &middot; Interactive Atlas</div>
+          <div class="eyebrow">Streptococcus pneumoniae D39 (Serotype 2) &middot; Complete Envelope Atlas</div>
           <h1>Pneumococcal Cell Envelope Map</h1>
-          <p class="map-lead">Spatial organization of the 61 divisome, elongasome, peptidoglycan synthesis, modification, and remodeling proteins across a dividing ovococcus, modeled after <em>Briggs, Bruce, Naskar, Winkler &amp; Roper (2021)</em>. Hover to inspect; click any molecule or AlphaFold 3 complex to open its reference page.</p>
+          <p class="map-lead">Spatial organization of all ${Object.keys(DB.genes).length} divisome, elongasome, peptidoglycan, teichoic acid, and serotype 2 capsule (<em>cps2</em>) proteins plus ${Object.keys(DB.complexes).length} AlphaFold 3 complexes. Hover to inspect; click any molecule or complex halo to open its reference page.</p>
         </div>
         <div class="map-stats">
           <div class="stat"><span class="stat-n">${Object.keys(DB.genes).length}</span><span class="stat-l">Proteins</span></div>
@@ -460,7 +509,7 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
       <div class="stage-caption" id="stage-caption">${STAGES[0].caption}</div>
 
       <div class="map-canvas-wrap">
-        <svg id="envelope-svg" viewBox="0 0 1180 715" role="img" aria-label="Interactive cross-section map of the Streptococcus pneumoniae cell envelope"></svg>
+        <svg id="envelope-svg" viewBox="0 0 1180 962" role="img" aria-label="Interactive cross-section map of the Streptococcus pneumoniae D39 cell envelope"></svg>
         <div class="map-tooltip" id="map-tooltip" hidden></div>
       </div>
 
@@ -592,6 +641,27 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
     fill: '#fdf8eb', stroke: '#e8d6a8', 'stroke-width': 1.1, 'stroke-dasharray': '4,3',
   }, bg);
   el('text', { x: 1010, y: 394, class: 'subpanel-tag' }, bg).textContent = 'D-ALANYLATION (Dlt)';
+
+  // Lower-band Panel 1: Upstream Precursors, Lipid II Amidation & Und-P Cycle
+  el('rect', {
+    x: 24, y: 718, width: 356, height: 230, rx: 12,
+    fill: '#f7f3fc', stroke: '#d8cce8', 'stroke-width': 1.2,
+  }, bg);
+  el('text', { x: 38, y: 736, class: 'subpanel-tag' }, bg).textContent = 'PRECURSORS, LIPID II AMIDATION & UND-P CYCLE';
+
+  // Lower-band Panel 2: Teichoic Acid (WTA / LTA) & Choline Pathway
+  el('rect', {
+    x: 394, y: 718, width: 384, height: 230, rx: 12,
+    fill: '#eef8fa', stroke: '#bddce2', 'stroke-width': 1.2,
+  }, bg);
+  el('text', { x: 408, y: 736, class: 'subpanel-tag' }, bg).textContent = 'TEICHOIC ACID (WTA / LTA), CHOLINE & LCP LIGASES';
+
+  // Lower-band Panel 3: Serotype 2 Capsule (D39 cps2) & Sortase
+  el('rect', {
+    x: 792, y: 718, width: 368, height: 230, rx: 12,
+    fill: '#faf2fa', stroke: '#dfc2df', 'stroke-width': 1.2,
+  }, bg);
+  el('text', { x: 806, y: 736, class: 'subpanel-tag' }, bg).textContent = 'SEROTYPE 2 CAPSULE (D39 cps2) & SORTASE A';
 
   // Pathway arrows in Mur cascade
   const arrows = [

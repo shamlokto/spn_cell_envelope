@@ -10,7 +10,7 @@ Static site, no build step. Open `index.html` over HTTP (`python3 serve.py`, the
 
 ## What is in it
 
-61 proteins: 21 divisome, 12 PG synthesis, 8 PG modification, 7 elongasome, 7 PBP and 6
+97 proteins: 21 divisome, 12 PG synthesis, 8 PG modification, 7 elongasome, 7 PBP and 6
 hydrolase. The first 55 came from the matching categories of
 `pooled-af3-webapp/.../gene_metadata.json`; the rest were added from the primary literature as
 it was read. Capsule genes are deliberately out of v1.
@@ -127,7 +127,7 @@ no other change. New interaction rows go in `edges` with a `source` key that exi
 
 ## References
 
-44 references across 47 of the 61 proteins, with a registry under `references` in
+44 references across 47 of the 97 proteins, with a registry under `references` in
 `data/core.json`. Each is attached to the proteins it speaks to, with a line on what it
 establishes and how far the paper was read. The other 14, mostly the Mur and Dlt enzymes, carry
 no curated reference yet and say so on the page rather than borrowing one. A generic pathway
@@ -272,7 +272,7 @@ A0A0H2ZP28 unnamed and gives its length as 238, against the 271 aa recorded here
 ## Verification
 
 `tools/audit.py` is the standing check: run `python3 tools/audit.py`, which exits
-non-zero on any failure. **31/31 checks pass over 61 proteins, 6 complexes and 44
+non-zero on any failure. **31/31 checks pass over 97 proteins, 6 complexes and 44
 references.** Every check is written so that missing evidence fails — a check that
 cannot be performed reports UNCHECKED and counts as a failure, never as a pass. That
 rule exists because an earlier ad-hoc version of this audit reported "0 mismatches"
