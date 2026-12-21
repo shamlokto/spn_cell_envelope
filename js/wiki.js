@@ -4,6 +4,7 @@
 
 import { unlockCore } from './gate.js';
 import { renderEnvelopeMap, getGeneMapZone } from './map.js';
+import { ASSEMBLIES, renderAssemblyPage } from './assemblies.js';
 
 const SEG_COL = {
   cytoplasmic: '#5b8ff9', tm: '#f0a83c', extracytoplasmic: '#4eb884', signal: '#c574d1',
@@ -885,11 +886,19 @@ function buildDirectory(filter = '') {
     if (DB.genes[e[k]]) counts.set(e[k], (counts.get(e[k]) || 0) + 1);
   }
 
+  const asmList = Object.values(ASSEMBLIES)
+    .filter((a) => !f || a.name.toLowerCase().includes(f) || a.members.some((m) => m.gene.toLowerCase().includes(f)));
+  const asmHtml = asmList.length
+    ? `<div class="cat">3D Spatial Assemblies (Not Docked)</div>` + asmList.map((a) =>
+        `<a href="#assembly/${encodeURIComponent(a.id)}" data-asm="${esc(a.id)}">
+           <span>${esc(a.name.replace(' Machinery', ''))}</span><span class="n">${a.members.length}</span></a>`).join('')
+    : '';
+
   const cx = Object.values(DB.complexes || {})
     .filter((c) => !f || c.name.toLowerCase().includes(f) || (c.aka || '').toLowerCase().includes(f)
       || c.chains.some((d) => d.gene.toLowerCase().includes(f)));
   const cxHtml = cx.length
-    ? `<div class="cat">AF3 Complexes (${cx.length})</div>` + cx.map((c) =>
+    ? `<div class="cat">AF3-Docked Complexes (${cx.length})</div>` + cx.map((c) =>
         `<a href="#complex/${encodeURIComponent(c.id)}" data-cx="${esc(c.id)}">
            <span>${esc(c.name)}</span><span class="n">${c.chains.length} ch</span></a>`).join('')
     : '';
@@ -903,7 +912,7 @@ function buildDirectory(filter = '') {
          <span><em>${esc(g.gene)}</em></span><span class="n">${counts.get(g.locus) || 0}</span></a>`).join('');
   }).join('');
 
-  $('#side').innerHTML = (cxHtml + html) || '<p class="status">No match</p>';
+  $('#side').innerHTML = (asmHtml + cxHtml + html) || '<p class="status">No match</p>';
 }
 
 function setDrawerOpen(open) {
@@ -966,6 +975,17 @@ function route() {
 
   if (!raw || raw.toLowerCase() === 'map') return showMap();
   if (raw.toLowerCase() === 'sources' || raw.toLowerCase() === 'legend') return showSources();
+  if (raw.toLowerCase().startsWith('assembly/')) {
+    const id = raw.slice('assembly/'.length);
+    if (ASSEMBLIES[id]) {
+      updateNavActive('assembly', id);
+      return renderAssemblyPage($('#main'), DB, id, {
+        setViewer: (v) => { VIEW = v; },
+        clearViewer,
+        esc,
+      });
+    }
+  }
   if (raw.toLowerCase().startsWith('complex/')) {
     const id = raw.slice('complex/'.length);
     if (DB.complexes && DB.complexes[id]) return showComplex(id);

@@ -127,7 +127,7 @@ no other change. New interaction rows go in `edges` with a `source` key that exi
 
 ## References
 
-44 references across 47 of the 97 proteins, with a registry under `references` in
+73 references across 47 of the 97 proteins, with a registry under `references` in
 `data/core.json`. Each is attached to the proteins it speaks to, with a line on what it
 establishes and how far the paper was read. The other 14, mostly the Mur and Dlt enzymes, carry
 no curated reference yet and say so on the page rather than borrowing one. A generic pathway

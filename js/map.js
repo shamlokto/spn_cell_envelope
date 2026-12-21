@@ -516,8 +516,18 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
 
       <div class="map-footer-grid">
         <div class="map-legend-card">
-          <h3>AlphaFold 3 Complexes (ipTM &gt; 0.4)</h3>
-          <p class="muted-sm">Dashed halos on the Divisome and Elongasome maps link directly to multi-chain AF3 assemblies.</p>
+          <h3>Whole-Machinery 3D Assemblies <span class="badge clash" style="font-size:10.5px;margin-left:4px">Placed &middot; Not Docked</span></h3>
+          <p class="muted-sm">AlphaFold monomers oriented upright inside a shared 30 &Aring; membrane slab for spatial scale and topology.</p>
+          <div class="cx-chip-list">
+            <a class="cx-chip" href="#assembly/divisome"><span class="cx-chip-name">Septal Divisome &rarr;</span><span class="cx-chip-meta">17 subunits &middot; 3D bilayer slab</span></a>
+            <a class="cx-chip" href="#assembly/elongasome"><span class="cx-chip-name">Elongasome &amp; aPBPs &rarr;</span><span class="cx-chip-meta">12 subunits &middot; 3D bilayer slab</span></a>
+            <a class="cx-chip" href="#assembly/capsule"><span class="cx-chip-name">Serotype 2 Capsule (cps2) &rarr;</span><span class="cx-chip-meta">7 subunits &middot; 3D bilayer slab</span></a>
+            <a class="cx-chip" href="#assembly/teichoic"><span class="cx-chip-name">Teichoic Acid &amp; Dlt &rarr;</span><span class="cx-chip-meta">11 subunits &middot; 3D bilayer slab</span></a>
+          </div>
+        </div>
+        <div class="map-legend-card">
+          <h3>Validated AF3-Docked Subcomplexes (ipTM &gt; 0.4)</h3>
+          <p class="muted-sm">Dashed halos on the Divisome and Elongasome maps link to computationally predicted atomic interfaces.</p>
           <div class="cx-chip-list">
             ${Object.values(DB.complexes).map((c) => `
               <a class="cx-chip" href="#complex/${encodeURIComponent(c.id)}">
@@ -525,14 +535,6 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
                 <span class="cx-chip-meta">${c.chains.length} chains &middot; ${c.stage}</span>
               </a>`).join('')}
           </div>
-        </div>
-        <div class="map-legend-card">
-          <h3>Color Key &amp; Reading Guide</h3>
-          <div class="color-key-grid">
-            ${Object.entries(GROUP_COLORS).map(([, v]) => `
-              <span class="ck-item"><i class="dot" style="background:${v.fill}"></i>${v.label}</span>`).join('')}
-          </div>
-          <p class="muted-sm" style="margin-top:10px;margin-bottom:0">Every integral membrane protein physically crosses the amber lipid bilayer; peripheral enzymes hug the inner leaflet; secreted and choline-binding proteins sit in the peptidoglycan layer.</p>
         </div>
       </div>
     </div>

@@ -1138,6 +1138,27 @@ a.cmem:hover { border-color: var(--accent); color: var(--accent); text-decoratio
   font-size: 28px;
 }
 
+/* ------------------------------------------- whole-machinery 3D assembly */
+.asm-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.asm-disclaimer {
+  background: #fdf6e4;
+  border: 1px solid #e6c68a;
+  border-left: 4px solid #c48820;
+  color: #5c3d0c;
+  border-radius: 8px;
+  padding: 11px 15px;
+  margin-bottom: 16px;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.asm-viewerbox { height: 490px; }
+.asm-members { max-height: 490px; overflow: auto; padding-right: 4px; }
+
 @media (max-width: 960px) {
   .map-hero { flex-direction: column; align-items: flex-start; }
   .map-footer-grid, .overview-grid, .cxsplit, .cx-lower-grid { grid-template-columns: 1fr; }
