@@ -77,20 +77,23 @@ export const ASSEMBLIES = {
   teichoic: {
     id: 'teichoic',
     name: 'Teichoic Acid & D-Alanylation Machinery',
-    subtitle: 'Choline uptake (Lic), teichoic acid flipping (TacF), LTA/WTA ligation (TacL, LytR, Psr), and DltABCD',
-    description: 'Places the integral membrane components of the pneumococcal teichoic acid and D-alanylation systems upright in a shared 30 Å membrane slab—LicB, TacF, TacL, LytR, Psr, DltB, and DltD—with cytoplasmic LicA, LicC, DltA, and DltC positioned beneath the inner leaflet.',
+    subtitle: 'Choline uptake (Lic), repeating-unit initiation/polymerization (Spr1655, TarPQ), flipping (TacF), LTA/WTA ligation (TacL, LytR, Psr), and DltABCD',
+    description: 'Places the integral membrane components of the pneumococcal teichoic acid and D-alanylation systems upright in a shared 30 Å membrane slab—LicB, Spr1655, TarP, TarQ, TacF, TacL, LytR, Psr, DltB, and DltD—with cytoplasmic LicA, LicC, DltA, and DltC positioned beneath the inner leaflet. See the Pathways tab for the complete SNFG LTA/WTA enzymatic cascade.',
     members: [
-      { gene: 'licB',  x: -145, y: 0,   z: 0,  role: 'Choline permease (10-TM)' },
-      { gene: 'licA',  x: -145, y: -48, z: 12, role: 'Choline kinase (cytoplasmic)' },
-      { gene: 'licC',  x: -100, y: -48, z: 12, role: 'Cytidylyltransferase (cyto)' },
-      { gene: 'tacF',  x: -88,  y: 0,   z: 0,  role: 'Teichoic acid flippase (14-TM)' },
-      { gene: 'tacL',  x: -32,  y: 0,   z: 0,  role: 'LTA glycolipid ligase' },
-      { gene: 'lytR',  x: 22,   y: 0,   z: 0,  role: 'Primary LCP WTA ligase (1-TM)' },
-      { gene: 'psr',   x: 72,   y: 0,   z: 0,  role: 'Redundant LCP ligase (1-TM)' },
-      { gene: 'dltB',  x: 128,  y: 0,   z: 0,  role: 'MBOAT D-alanyltransferase (10-TM)' },
-      { gene: 'dltD',  x: 178,  y: 0,   z: 0,  role: 'SGNH D-alanyltransferase (1-TM)' },
-      { gene: 'dltA',  x: 120,  y: -50, z: 14, role: 'D-Ala adenylation ligase (cyto)' },
-      { gene: 'dltC',  x: 162,  y: -48, z: 14, role: 'D-alanyl carrier protein (cyto)' },
+      { gene: 'licB',    x: -206, y: 0,   z: 0,  role: 'Choline permease (10-TM)' },
+      { gene: 'licA',    x: -206, y: -48, z: 12, role: 'Choline kinase (cytoplasmic)' },
+      { gene: 'licC',    x: -162, y: -48, z: 12, role: 'Cytidylyltransferase (cyto)' },
+      { gene: 'spr1655', x: -152, y: 0,   z: 0,  role: 'Initiating AATGal-1-P transferase (1-TM)' },
+      { gene: 'tarP',    x: -98,  y: 0,   z: 0,  role: 'TA repeating-unit polymerase (12-TM)' },
+      { gene: 'tarQ',    x: -44,  y: 0,   z: 0,  role: 'TA polymerase partner (2-TM)' },
+      { gene: 'tacF',    x: 10,   y: 0,   z: 0,  role: 'Teichoic acid flippase (14-TM)' },
+      { gene: 'tacL',    x: 64,   y: 0,   z: 0,  role: 'LTA glycolipid ligase' },
+      { gene: 'lytR',    x: 118,  y: 0,   z: 0,  role: 'Primary LCP WTA ligase (1-TM)' },
+      { gene: 'psr',     x: 168,  y: 0,   z: 0,  role: 'Redundant LCP ligase (1-TM)' },
+      { gene: 'dltB',    x: 222,  y: 0,   z: 0,  role: 'MBOAT D-alanyltransferase (10-TM)' },
+      { gene: 'dltD',    x: 272,  y: 0,   z: 0,  role: 'SGNH D-alanyltransferase (1-TM)' },
+      { gene: 'dltA',    x: 214,  y: -50, z: 14, role: 'D-Ala adenylation ligase (cyto)' },
+      { gene: 'dltC',    x: 256,  y: -48, z: 14, role: 'D-alanyl carrier protein (cyto)' },
     ],
   },
 };
@@ -241,6 +244,8 @@ export async function renderAssemblyPage(main, DB, id, { setViewer, clearViewer,
         <div class="asm-switcher">
           ${Object.values(ASSEMBLIES).map((a) => `
             <a class="btn${a.id === id ? ' on' : ''}" href="#assembly/${encodeURIComponent(a.id)}">${esc(a.name.replace(' Machinery', ''))}</a>`).join('')}
+          ${id === 'teichoic' ? '<a class="btn" href="#pathways/ta">SNFG LTA/WTA Pathway &rarr;</a>' : ''}
+          ${id === 'capsule' ? '<a class="btn" href="#pathways/cps">SNFG Capsule Pathway &rarr;</a>' : ''}
         </div>
       </header>
 

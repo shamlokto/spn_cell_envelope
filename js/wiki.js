@@ -5,6 +5,8 @@
 import { unlockCore } from './gate.js';
 import { renderEnvelopeMap, getGeneMapZone } from './map.js';
 import { ASSEMBLIES, renderAssemblyPage } from './assemblies.js';
+import { renderPathwaysPage } from './pathways.js';
+import { renderGeneticInteractionsPage } from './gi.js';
 
 const SEG_COL = {
   cytoplasmic: '#5b8ff9', tm: '#f0a83c', extracytoplasmic: '#4eb884', signal: '#c574d1',
@@ -17,12 +19,13 @@ const SEG_LABEL = {
   cytoplasmic: 'cytoplasmic', tm: 'transmembrane',
   extracytoplasmic: 'extracytoplasmic', signal: 'signal peptide',
 };
-const CAT_ORDER = ['divisome', 'elongasome', 'PBP', 'PG_synthesis', 'PG_modification', 'hydrolase', 'teichoic_acid', 'capsule'];
+const CAT_ORDER = ['divisome', 'elongasome', 'PBP', 'PG_synthesis', 'PG_modification', 'hydrolase', 'teichoic_acid', 'capsule', 'gram_pos_homologs'];
 const CAT_LABEL = {
   divisome: 'Divisome', elongasome: 'Elongasome', PBP: 'Penicillin-binding proteins',
   PG_synthesis: 'PG precursor & Und-P cycle', PG_modification: 'PG modification & sorting',
   hydrolase: 'PG hydrolases', teichoic_acid: 'Teichoic acid & choline',
   capsule: 'Serotype 2 capsule (cps2)',
+  gram_pos_homologs: 'Gram-positive division & elongation homologs',
 };
 const SRC_ORDER = ['Sup-seq', 'Dual Tn-seq (strict)', 'Dual Tn-seq',
                    'Dual CRISPRi-seq (Veening)', 'RB-TnSeq', 'STRING'];
@@ -421,6 +424,11 @@ function showComplex(id) {
 
   $('.cxname', root).textContent = c.name;
   $('.cxaka', root).textContent = c.aka || '';
+  const iptmEl = $('.cx-iptm', root);
+  if (iptmEl && c.af3_result?.iptm != null) {
+    iptmEl.textContent = `AF3 ipTM ${c.af3_result.iptm}`;
+    iptmEl.hidden = false;
+  }
   $('.cxstage-badge', root).textContent = c.stage || '';
   $('.cxdoes', root).innerHTML = em(c.does);
   $('.cxdetail', root).innerHTML = em(c.detail);
@@ -459,7 +467,7 @@ function showComplex(id) {
       <i class="sw" style="background:${col}"></i>
       <span class="cxg">${esc(d.gene)}</span>
       <span class="cxl">${esc(d.locus)} &middot; ${g.aa} aa${
-        d.modelled_aa ? ` <span class="mdl" title="modelled from the ${d.modelled_aa}-aa UniProt form">(modelled as ${d.modelled_aa})</span>` : ''}</span>
+        d.modelled_aa ? ` <span class="mdl" title="modeled from the ${d.modelled_aa}-aa UniProt form">(modeled as ${d.modelled_aa})</span>` : ''}</span>
       ${g.ecoli && g.ecoli.name ? `<span class="cxe">E. coli: ${esc(g.ecoli.name)}</span>` : ''}
       <span class="cxp">${esc(d.placement)}</span>
     </a>`;
@@ -483,8 +491,8 @@ function showComplex(id) {
 // ---------------------------------------------------------------- gene page
 const BASIS_NOTE = {
   'published': 'stated in the cited paper',
-  'shared name': 'same gene name in E. coli; nomenclature note, not verified orthology',
-  'absent': 'no E. coli counterpart',
+  'shared name': 'same gene name in *E. coli*; nomenclature note, not verified orthology',
+  'absent': 'no *E. coli* counterpart',
   'not established': 'correspondence not established',
 };
 
@@ -523,7 +531,7 @@ function localizationBlock(g) {
   }
   rows.push(`<div class="row"><span class="srcname">accession</span> &mdash; ${esc(g.uniprot_provenance || '')}</div>`);
   if (g.aa_mismatch) {
-    rows.push(`<div class="row"><span class="srcname">length</span> &mdash; ${g.aa} aa in lab table, ${g.aa_uniprot} aa in UniProt (UniProt entry modelled).</div>`);
+    rows.push(`<div class="row"><span class="srcname">length</span> &mdash; ${g.aa} aa in lab table, ${g.aa_uniprot} aa in UniProt (UniProt entry modeled).</div>`);
   }
   return { badges: badges.join(''), detail: rows.join('') };
 }
@@ -541,7 +549,7 @@ function namesBlock(g) {
       : '<span class="src">no counterpart</span>';
     rows.push(`<div class="row"><span class="srcname">in <em>E. coli</em></span> &mdash; ${val}${
       e.accession ? ` <span class="src">${esc(e.accession)}, ${e.ecoli_length} aa</span>` : ''}
-      <span class="src">&mdash; ${esc(BASIS_NOTE[e.basis] || e.basis)}${
+      <span class="src">&mdash; ${em(BASIS_NOTE[e.basis] || e.basis)}${
         e.doi ? `, <a href="https://doi.org/${esc(e.doi)}" target="_blank" rel="noopener">${esc(e.doi)}</a>` : ''}</span></div>`);
     if (e.homology) {
       const good = e.homology === 'shared InterPro family';
@@ -551,9 +559,27 @@ function namesBlock(g) {
     if (e.note) rows.push(`<div class="row note">${em(e.note)}</div>`);
   }
   if (g.naming_caution) {
-    rows.push(`<div class="row caution"><span class="srcname">caution</span> &mdash; ${em(g.naming_caution)}</div>`);
+    rows.push(`<div class="row caution caution-box"><span class="srcname">caution</span> &mdash; ${em(g.naming_caution)}</div>`);
   }
   return rows.length ? `<div class="names">${rows.join('')}</div>` : '';
+}
+
+function homologProvenanceBlock(g) {
+  const hp = g.homolog_provenance;
+  if (!hp) return '';
+  const orgs = (hp.source_organisms || []).map((o) => `<em>${esc(o)}</em>`).join(', ');
+  const sgenes = (hp.source_genes || []).map((sg) => `<em>${esc(sg)}</em>`).join(', ');
+  return `<section class="card homolog-card">
+    <h2>Homolog Provenance</h2>
+    <div class="homolog-grid">
+      ${orgs ? `<div><div class="homolog-k">Source Organisms</div><div class="homolog-v">${orgs}</div></div>` : ''}
+      ${sgenes ? `<div><div class="homolog-k">Source Genes</div><div class="homolog-v">${sgenes}</div></div>` : ''}
+      ${hp.conservation ? `<div><div class="homolog-k">Conservation &amp; Domains</div><div class="homolog-v">${em(hp.conservation)}</div></div>` : ''}
+      ${hp.evidence ? `<div><div class="homolog-k">Functional Evidence</div><div class="homolog-v">${em(hp.evidence)}${
+        hp.doi ? ` (<a href="https://doi.org/${esc(hp.doi)}" target="_blank" rel="noopener">${esc(hp.doi)}</a>)` : ''
+      }</div></div>` : ''}
+    </div>
+  </section>`;
 }
 
 function complexBlock(g) {
@@ -631,7 +657,7 @@ function referenceBlock(g) {
   }
   const items = g.refs.map((r) =>
     `<li><a href="https://doi.org/${esc(r.doi)}" target="_blank" rel="noopener">${esc(r.label)}</a>
-     &mdash; ${esc(r.note)}</li>`).join('');
+     &mdash; ${em(r.note)}</li>`).join('');
   return `<section class="card"><h2>Curated References</h2><ul class="reflist">${items}</ul>
     <p class="locdetail">DOIs verified via Crossref on ${esc(DB.verification?.date || '')}.</p></section>`;
 }
@@ -655,6 +681,12 @@ function interactionTables(root, g) {
   const srcs = SRC_ORDER.filter((s) => bySrc.has(s));
 
   $('.tab-n', root).textContent = all.length;
+
+  const giLink = $('.gi-crosslink', root);
+  if (giLink) {
+    giLink.href = `#interactions/${encodeURIComponent(g.gene)}`;
+    giLink.hidden = false;
+  }
 
   $('.srcfilter', root).innerHTML = srcs.map((s) =>
     `<button class="btn src on" type="button" data-src="${esc(s)}">${esc(s)} <span class="n">${bySrc.get(s).length}</span></button>`
@@ -689,7 +721,7 @@ function interactionTables(root, g) {
       const more = rows.length > CAP
         ? `<p class="more locdetail">Showing the ${CAP} highest-scoring of ${rows.length}.</p>` : '';
       return `<div class="itable">
-        <h3>${esc(s)}</h3>
+        <h3>${esc(s)}${s === 'STRING' ? ' <span class="badge">Computational PPI</span>' : ''}</h3>
         <p class="meta">${esc(meta.kind || '')}${meta.assay ? ' &middot; ' + esc(meta.assay) : ''}${
           meta.doi ? ` &middot; <a href="https://doi.org/${esc(meta.doi)}" target="_blank" rel="noopener">${esc(meta.ref)}</a>`
                    : (meta.ref ? ' &middot; ' + esc(meta.ref) : '')}</p>
@@ -746,7 +778,7 @@ function showGene(locus) {
 
   $('.pname', root).innerHTML = esc(g.protein_name || g.description || '')
     + (g.name_unverified ? '<span class="unverified">name unverified</span>' : '')
-    + (g.name_provenance ? `<div class="name-prov locdetail">${esc(g.name_provenance)}</div>` : '');
+    + (g.name_provenance ? `<div class="name-prov locdetail">${em(g.name_provenance)}</div>` : '');
 
   if (g.tldr) {
     $('.tldr-box', root).hidden = false;
@@ -765,6 +797,7 @@ function showGene(locus) {
   }
 
   $('.complexes-host', root).innerHTML = complexBlock(g);
+  $('.homolog-host', root).innerHTML = homologProvenanceBlock(g);
   $('.doc-interactions-host', root).innerHTML = docInteractionsBlock(g);
   $('.ext-host', root).innerHTML = externalBlock(g);
   $('.rev-host', root).innerHTML = reviewBlock(g);
@@ -826,6 +859,47 @@ function showMap() {
   return true;
 }
 
+function showPathways(initialView = 'ta') {
+  clearViewer();
+  const main = $('#main');
+  renderPathwaysPage(main, DB, {
+    onSelectGene: (gene) => { location.hash = encodeURIComponent(gene); },
+    initialView,
+    onViewChange: (view) => {
+      const next = `pathways/${view === 'cps' ? 'cps' : 'ta'}`;
+      if (CURRENT_ROUTE !== next) {
+        CURRENT_ROUTE = next;
+        history.replaceState(null, '', `#${next}`);
+      }
+    },
+  });
+  updateNavActive('pathways', null);
+  document.title = 'Pathways (LTA/WTA & CPS) — Pneumococcal Cell Envelope Atlas';
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  return true;
+}
+
+function showInteractions(focusGene = null) {
+  clearViewer();
+  const main = $('#main');
+  renderGeneticInteractionsPage(main, DB, {
+    onSelectGene: (gene) => { location.hash = encodeURIComponent(gene); },
+    initialGene: focusGene,
+    focusGene,
+    onFocusChange: (gene) => {
+      const next = gene ? `interactions/${encodeURIComponent(gene)}` : 'interactions';
+      if (CURRENT_ROUTE !== next) {
+        CURRENT_ROUTE = next;
+        history.replaceState(null, '', `#${next}`);
+      }
+    },
+  });
+  updateNavActive('interactions', null);
+  document.title = 'Genetic Interactions — Pneumococcal Cell Envelope Atlas';
+  window.scrollTo({ top: 0, behavior: 'instant' });
+  return true;
+}
+
 function showSources() {
   clearViewer();
   const rows = SRC_ORDER.filter((s) => DB.sources[s]).map((s) => {
@@ -864,7 +938,7 @@ function showSources() {
         <table><thead><tr><th>citation</th><th>journal</th><th>what it establishes here</th></tr></thead>
         <tbody>${DB.references.map((c) => `<tr>
           <td class="g"><a href="https://doi.org/${esc(c.doi)}" target="_blank" rel="noopener">${esc(c.label)}</a></td>
-          <td>${esc(c.journal || '')}</td><td>${esc(c.note)}</td></tr>`).join('')}</tbody></table>
+          <td>${esc(c.journal || '')}</td><td>${em(c.note)}</td></tr>`).join('')}</tbody></table>
       </section>
     </article>`;
 
@@ -907,7 +981,10 @@ function buildDirectory(filter = '') {
     const gs = Object.values(DB.genes).filter((g) => g.category === cat && match(g))
       .sort((a, b) => a.gene.localeCompare(b.gene));
     if (!gs.length) return '';
-    return `<div class="cat">${esc(CAT_LABEL[cat])} (${gs.length})</div>` + gs.map((g) =>
+    const divider = cat === 'gram_pos_homologs'
+      ? `<div class="side-divider"><div class="side-subhead">Additional Gram-Positive Homologs</div></div>`
+      : '';
+    return divider + `<div class="cat">${esc(CAT_LABEL[cat])} (${gs.length})</div>` + gs.map((g) =>
       `<a href="#${encodeURIComponent(g.gene)}" data-locus="${esc(g.locus)}">
          <span><em>${esc(g.gene)}</em></span><span class="n">${counts.get(g.locus) || 0}</span></a>`).join('');
   }).join('');
@@ -974,6 +1051,16 @@ function route() {
   setDrawerOpen(false);
 
   if (!raw || raw.toLowerCase() === 'map') return showMap();
+  if (raw.toLowerCase() === 'pathways') return showPathways('ta');
+  if (raw.toLowerCase().startsWith('pathways/')) {
+    const sub = raw.slice('pathways/'.length).toLowerCase();
+    return showPathways(sub === 'cps' ? 'cps' : 'ta');
+  }
+  if (raw.toLowerCase() === 'interactions') return showInteractions(null);
+  if (raw.toLowerCase().startsWith('interactions/')) {
+    const focus = raw.slice('interactions/'.length).trim();
+    return showInteractions(focus || null);
+  }
   if (raw.toLowerCase() === 'sources' || raw.toLowerCase() === 'legend') return showSources();
   if (raw.toLowerCase().startsWith('assembly/')) {
     const id = raw.slice('assembly/'.length);
@@ -1004,6 +1091,7 @@ function route() {
     return;
   }
   document.body.classList.remove('locked');
+  $('#drawer-filter').placeholder = `Filter ${Object.keys(DB.genes).length} proteins & ${Object.keys(DB.complexes).length} complexes…`;
   buildDirectory();
   wireSearch();
 

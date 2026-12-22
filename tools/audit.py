@@ -176,11 +176,11 @@ check('no referenced structure file missing', sorted(referenced - ondisk))
 readme = os.path.join(ROOT, 'README.md')
 if os.path.exists(readme):
     text = open(readme, errors='replace').read()
-    want = [f'{len(genes)} proteins', f'{len(refs)} references']
-    check('README states the current protein and reference counts',
+    want = [f'{len(genes)} proteins', f'{len(cx)} complexes', f'{len(refs)} references']
+    check('README states the current protein, complex, and reference counts',
           [w for w in want if w not in text])
 else:
-    check('README states the current protein and reference counts', [], unchecked=1)
+    check('README states the current protein, complex, and reference counts', [], unchecked=1)
 
 # --- the note and the record must quote the same score --------------------
 # A complex whose assembly note says one ipTM while its af3_result says
@@ -194,6 +194,161 @@ for cid, c in cx.items():
     if abs(float(m.group(1)) - float(rec)) > 1e-9:
         bad.append(f'{cid}: note says {m.group(1)}, af3_result.iptm says {rec}')
 check('the assembly note and the record quote the same ipTM', bad, unchecked)
+
+# --- curated genetic interactions & network purity ------------------------
+ref_by_doi = {r['doi']: r for r in refs}
+cgi = core.get('curated_genetic_interactions')
+if isinstance(cgi, list) and cgi:
+    bad_cgi = []
+    for idx, item in enumerate(cgi):
+        a, b = item.get('a'), item.get('b')
+        if a not in genes or b not in genes:
+            bad_cgi.append(f'#{idx}: unresolved locus {a} / {b}')
+        if item.get('polarity') not in ('negative', 'positive'):
+            bad_cgi.append(f'#{idx} ({a}-{b}): invalid polarity {item.get("polarity")!r}')
+        doi = item.get('doi')
+        if not doi or doi not in ref_by_doi:
+            bad_cgi.append(f'#{idx} ({a}-{b}): DOI not in registry ({doi!r})')
+        elif item.get('source') != ref_by_doi[doi]['label']:
+            bad_cgi.append(f'#{idx} ({a}-{b}): source {item.get("source")!r} != {ref_by_doi[doi]["label"]!r}')
+    check('curated_genetic_interactions resolve and match references', bad_cgi)
+else:
+    check('curated_genetic_interactions resolve and match references', [], unchecked=1)
+
+# --- Gram-positive homolog provenance -------------------------------------
+homologs = [g for g in genes.values() if g.get('category') == 'gram_pos_homologs']
+if homologs:
+    bad_hom = []
+    for g in homologs:
+        hp = g.get('homolog_provenance')
+        if not isinstance(hp, dict):
+            bad_hom.append(f"{g['gene']}: missing homolog_provenance"); continue
+        req_lists = ('source_organisms', 'source_genes')
+        req_strs = ('conservation', 'evidence', 'doi')
+        for k in req_lists:
+            val = hp.get(k)
+            if not isinstance(val, list) or not val or not all(isinstance(x, str) and x.strip() for x in val):
+                bad_hom.append(f"{g['gene']}: invalid {k}")
+        for k in req_strs:
+            val = hp.get(k)
+            if not isinstance(val, str) or not val.strip():
+                bad_hom.append(f"{g['gene']}: missing {k}")
+        if hp.get('doi') and hp['doi'] not in registry:
+            bad_hom.append(f"{g['gene']}: DOI {hp['doi']} not in registry")
+    check('gram_pos_homologs carry verified homolog_provenance', bad_hom)
+else:
+    check('gram_pos_homologs carry verified homolog_provenance', [], unchecked=1)
+
+# --- genetic interaction sources & purity ---------------------------------
+sources_meta = core.get('sources') or {}
+if sources_meta:
+    check('interaction source DOIs resolve in references',
+          [f"{s}:{m.get('doi')}" for s, m in sources_meta.items()
+           if m.get('doi') and m['doi'] not in registry])
+else:
+    check('interaction source DOIs resolve in references', [], unchecked=1)
+
+bad_ppi = []
+for idx, e in enumerate(core.get('edges') or []):
+    if e.get('source') == 'STRING' or e.get('layer') == 'ppi' or e.get('sign') == 'PPI':
+        if (e.get('layer') in ('genetic_interaction', 'suppression')
+                or e.get('kind') in ('genetic_interaction', 'suppression')
+                or e.get('sign') in ('negative', 'positive', 'suppression')):
+            bad_ppi.append(f"edge #{idx} ({e.get('a')}-{e.get('b')}): STRING/ppi tagged as genetic interaction")
+check('STRING/PPI edges are never tagged as genetic interactions', bad_ppi)
+
+# --- Pathways, Map, and Assemblies static gene references -----------------
+byname_lower = {k.lower(): v for k, v in byname.items()}
+bad_ui_refs, unchecked_ui = [], 0
+
+pw_path = os.path.join(ROOT, 'js', 'pathways.js')
+if os.path.exists(pw_path):
+    pw_txt = open(pw_path, errors='replace').read()
+    m = re.search(r'export\s+const\s+PATHWAY_GENES\s*=\s*\[(.*?)\];', pw_txt, re.S)
+    if not m:
+        unchecked_ui += 1
+    else:
+        pw_genes = re.findall(r"""['"]([^'"]+)['"]""", m.group(1))
+        if not pw_genes:
+            unchecked_ui += 1
+        for gname in pw_genes:
+            if gname.lower() not in byname_lower:
+                bad_ui_refs.append(f'pathways.js:{gname}')
+else:
+    unchecked_ui += 1
+
+map_path = os.path.join(ROOT, 'js', 'map.js')
+if os.path.exists(map_path):
+    map_txt = open(map_path, errors='replace').read()
+    pv_m = re.search(r'const\s+PROCESS_VIEWS\s*=\s*\[(.*?)\n\];', map_txt, re.S)
+    if not pv_m:
+        unchecked_ui += 1
+    else:
+        node_blocks = re.findall(r'nodes\s*:\s*\[(.*?)\n\s*\],', pv_m.group(1), re.S)
+        map_genes = [gn for blk in node_blocks for gn in re.findall(r"""gene\s*:\s*['"]([^'"]+)['"]""", blk)]
+        if not map_genes:
+            unchecked_ui += 1
+        for gname in map_genes:
+            if gname.lower() not in byname_lower:
+                bad_ui_refs.append(f'map.js:{gname}')
+else:
+    unchecked_ui += 1
+
+asm_path = os.path.join(ROOT, 'js', 'assemblies.js')
+if os.path.exists(asm_path):
+    asm_txt = open(asm_path, errors='replace').read()
+    asm_m = re.search(r'export\s+const\s+ASSEMBLIES\s*=\s*\{(.*?)\n\};', asm_txt, re.S)
+    if not asm_m:
+        unchecked_ui += 1
+    else:
+        mem_blocks = re.findall(r'members\s*:\s*\[(.*?)\n\s*\],', asm_m.group(1), re.S)
+        asm_genes = [gn for blk in mem_blocks for gn in re.findall(r"""gene\s*:\s*['"]([^'"]+)['"]""", blk)]
+        if not asm_genes:
+            unchecked_ui += 1
+        for gname in asm_genes:
+            if gname.lower() not in byname_lower:
+                bad_ui_refs.append(f'assemblies.js:{gname}')
+else:
+    unchecked_ui += 1
+
+check('Pathways, Map, and Assemblies gene references resolve in core.json', bad_ui_refs, unchecked_ui)
+
+# --- Prose & spelling hygiene (string values only, never JSON keys) -------
+BRIT_WORDS = (
+    'colour', 'coloured', 'colouring', 'analyse', 'synthesise', 'centre',
+    'optimise', 'characterise', 'organise', 'recognise', 'favour',
+    'behaviour', 'neighbour', 'modelled', 'modelling',
+)
+BRIT_RE = re.compile(r'\b(' + '|'.join(BRIT_WORDS) + r')\b', re.I)
+FORBIDDEN_CITE_RE = re.compile(r'\b(Mercy 2025|S protein 2025)\b', re.I)
+
+bad_hygiene, unchecked_hygiene = [], 0
+def _scan_prose_strings(obj, path='core'):
+    if isinstance(obj, str):
+        for m in FORBIDDEN_CITE_RE.finditer(obj):
+            bad_hygiene.append(f'{path}: forbidden citation {m.group(0)!r}')
+        for m in BRIT_RE.finditer(obj):
+            bad_hygiene.append(f'{path}: British spelling {m.group(0)!r}')
+    elif isinstance(obj, list):
+        for idx, val in enumerate(obj):
+            _scan_prose_strings(val, f'{path}[{idx}]')
+    elif isinstance(obj, dict):
+        for key, val in obj.items():
+            # Inspect string values only; never flag JSON schema keys like modelled_aa
+            _scan_prose_strings(val, f'{path}.{key}')
+
+_scan_prose_strings(core)
+for rel_doc in ('index.html', 'README.md'):
+    doc_path = os.path.join(ROOT, rel_doc)
+    if not os.path.exists(doc_path):
+        unchecked_hygiene += 1
+        continue
+    doc_txt = open(doc_path, errors='replace').read()
+    for m in FORBIDDEN_CITE_RE.finditer(doc_txt):
+        bad_hygiene.append(f'{rel_doc}: forbidden citation {m.group(0)!r}')
+    for m in BRIT_RE.finditer(doc_txt):
+        bad_hygiene.append(f'{rel_doc}: British spelling {m.group(0)!r}')
+check('prose uses American spelling and no forbidden citations', bad_hygiene, unchecked_hygiene)
 
 # --- report ---------------------------------------------------------------
 width = max(len(n) for n, _, _ in results)

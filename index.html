@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pneumococcal Cell Envelope Atlas</title>
-<meta name="claude:search" content="An internal interactive atlas for the 61 proteins of cell division, cell elongation, peptidoglycan synthesis, modification and remodeling in Streptococcus pneumoniae D39. Features an interactive dividing-cell envelope map, rotatable AlphaFold structures, subcellular localization, and source-attributed protein-protein and genetic interaction tables.">
+<meta name="claude:search" content="An internal interactive atlas for the 135 proteins of cell division, cell elongation, peptidoglycan synthesis, modification and remodeling, teichoic acid (LTA/WTA) and serotype 2 capsule (CPS) pathways, and conserved Gram-positive homologs in Streptococcus pneumoniae D39. Features an interactive dividing-cell envelope map, SNFG LTA/WTA and CPS pathways, a Genetic Interactions tab and network, 6 validated AlphaFold 3 subcomplexes, 4 whole-machinery 3D spatial assemblies, and source-attributed protein-protein and genetic interaction tables.">
 <link rel="stylesheet" href="css/style.css">
 <!-- 3Dmol.js 2.5.5, BSD-3-Clause, vendored so the page needs no third-party host -->
 <script src="js/vendor/3Dmol-min.js"></script>
@@ -32,6 +32,8 @@
 
     <nav class="topnav" aria-label="Primary">
       <a class="navlink" href="#map" data-nav="map">Envelope Map</a>
+      <a class="navlink" href="#pathways" data-nav="pathways">Pathways</a>
+      <a class="navlink" href="#interactions" data-nav="interactions">Genetic Interactions</a>
       <a class="navlink" href="#assembly/divisome" data-nav="assembly">3D Assemblies</a>
       <button class="navlink" type="button" id="btn-directory" aria-expanded="false" aria-controls="drawer">Directory</button>
       <a class="navlink" href="#sources" data-nav="sources">Sources</a>
@@ -51,7 +53,7 @@
     <button class="btn icon-btn" type="button" id="btn-close-drawer" aria-label="Close directory">&times;</button>
   </div>
   <div class="drawer-search">
-    <input id="drawer-filter" type="search" placeholder="Filter 97 proteins &amp; 6 complexes…" autocomplete="off" spellcheck="false">
+    <input id="drawer-filter" type="search" placeholder="Filter proteins &amp; complexes…" autocomplete="off" spellcheck="false">
   </div>
   <nav class="side" id="side"></nav>
 </aside>
@@ -99,6 +101,7 @@
         </div>
       </div>
       <div class="complexes-host"></div>
+      <div class="homolog-host"></div>
       <div class="doc-interactions-host"></div>
       <div class="ext-host"></div>
     </section>
@@ -129,8 +132,11 @@
 
     <section class="tab-panel" data-panel="interactions">
       <div class="card">
-        <h2>Genetic &amp; Physical Interactions</h2>
-        <p class="panel-note">Every row retains its original dataset; scores are not merged across non-commensurable assays.</p>
+        <div class="card-head-row">
+          <h2>Genetic &amp; Physical Interactions</h2>
+          <a class="btn gi-crosslink" hidden>Open in Genetic Interactions Network &rarr;</a>
+        </div>
+        <p class="panel-note">Every row retains its original dataset; scores are not merged across non-commensurable assays. Physical/computational PPIs (STRING) are excluded from the Genetic Interactions network.</p>
         <div class="srcfilter"></div>
         <div class="itables"></div>
       </div>
@@ -154,7 +160,10 @@
     <header class="entity-header">
       <div class="entity-title-row">
         <h1><span class="cxname"></span> <span class="cxaka"></span></h1>
-        <span class="badge topo cxstage-badge"></span>
+        <div class="cx-badges">
+          <span class="badge cx-iptm" hidden></span>
+          <span class="badge topo cxstage-badge"></span>
+        </div>
       </div>
       <p class="cxdoes"></p>
     </header>
