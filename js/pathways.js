@@ -2,6 +2,8 @@
 // teichoic acids (LTA & WTA) and serotype 2 capsular polysaccharide (cps2),
 // integrated with peptidoglycan (PG) synthesis, Und-P carrier recycling, and cell division.
 
+import { formatProteinName } from './map.js';
+
 const SVG_NS = 'http://www.w3.org/2000/svg';
 
 // Exact canonical DB.genes[locus].gene strings referenced by interactive SVG nodes
@@ -278,7 +280,7 @@ function drawPgStrand(parent, startX, y, nUnits = 14) {
     }
   }
   textEl(startX + 21, y - 13, 'β1→4', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, g);
-  textEl(startX + ((nUnits - 1) * step) / 2, y + 36, 'NASCENT PEPTIDOGLYCAN GLYCAN STRAND (MurNAc–GlcNAc) · C6-OH ACCEPTORS', {
+  textEl(startX + ((nUnits - 1) * step) / 2 + 120, y + 36, 'NASCENT PG GLYCAN STRAND (MurNAc–GlcNAc) · C6-OH ACCEPTORS', {
     'text-anchor': 'middle',
     class: 'pw-subpanel-tag',
   }, g);
@@ -300,7 +302,7 @@ function makeEnzymeBinder(svg, byGene, { onSelectGene, showTooltip, moveTooltip,
 
     const g = byGene.get(geneKey.toLowerCase());
     const pal = ROLE_PALETTE[role] || ROLE_PALETTE.gt;
-    const display = label || (g ? g.gene : geneKey);
+    const display = label || formatProteinName(g ? g.gene : geneKey);
     const width = w || Math.max(52, display.length * 6.8 + 16);
     const height = h || (membrane ? 50 : (sub ? 30 : 24));
 
@@ -495,22 +497,22 @@ function drawTeichoicView(svg, byGene, helpers) {
 
   // Bifurcation right to LCP ligases (WTA -> PG MurNAc C6-OH)
   drawArrow(layerArrows, 655, 246, 756, 232, { color: '#b85d27', marker: 'pw-arrow-pg' });
-  textEl(704, 200, 'WTA branch (LCP)', { 'text-anchor': 'middle', class: 'pw-bond-tag', fill: '#7d3a12' }, bg);
+  textEl(748, 198, 'WTA branch (LCP)', { 'text-anchor': 'middle', class: 'pw-bond-tag', fill: '#7d3a12' }, bg);
 
   // DltD extracytoplasmic domain above DltB/DltX
-  drawEnzyme(layerEnz, 'dltD', 194, 222, { role: 'dlt', w: 54, reaction: 'Bitopic extracytoplasmic transferase partnering with DltB/DltX to esterify D-Ala onto Rib-ol-5P.' });
-  drawArrow(layerArrows, 194, 282, 194, 236, { color: '#8f6814', marker: 'pw-arrow' });
-  drawArrow(layerArrows, 194, 209, 194, 166, { color: '#8f6814', marker: 'pw-arrow' });
-  drawArrow(layerArrows, 220, 214, 720, 56, {
+  drawEnzyme(layerEnz, 'dltD', 220, 222, { role: 'dlt', w: 54, reaction: 'Bitopic extracytoplasmic transferase partnering with DltB/DltX to esterify D-Ala onto Rib-ol-5P.' });
+  drawArrow(layerArrows, 220, 282, 220, 236, { color: '#8f6814', marker: 'pw-arrow' });
+  drawArrow(layerArrows, 220, 209, 220, 166, { color: '#8f6814', marker: 'pw-arrow' });
+  drawArrow(layerArrows, 246, 214, 720, 56, {
     dashed: true, color: '#8f6814', marker: 'pw-arrow',
-    curve: 'M 220,214 Q 440,185 720,56',
+    curve: 'M 246,214 Q 455,185 720,56',
   });
 
   // ---- Membrane-Spanning Proteins (y = 307) ----
-  drawEnzyme(layerEnz, 'licB',    68,  307, { role: 'precursor', membrane: true, w: 52, reaction: '10-TM choline permease importing exogenous choline.' });
-  drawEnzyme(layerEnz, 'dltB',    142, 307, { role: 'dlt',       membrane: true, w: 52, reaction: '10-TM MBOAT transferring D-Ala from cytoplasmic DltC across the membrane.' });
-  drawEnzyme(layerEnz, 'dltX',    200, 307, { role: 'dlt',       membrane: true, w: 48, reaction: '43-aa 1-TM microprotein essential for DltABCD-mediated D-alanylation.' });
-  drawEnzyme(layerEnz, 'tacL',    282, 307, { role: 'lta',       membrane: true, w: 54, reaction: '9-TM LTA ligase transferring flipped TA polymers from Und-PP onto Glc-DAG.' });
+  drawEnzyme(layerEnz, 'licB',    112, 307, { role: 'precursor', membrane: true, w: 50, reaction: '10-TM choline permease importing exogenous choline.' });
+  drawEnzyme(layerEnz, 'dltB',    170, 307, { role: 'dlt',       membrane: true, w: 50, reaction: '10-TM MBOAT transferring D-Ala from cytoplasmic DltC across the membrane.' });
+  drawEnzyme(layerEnz, 'dltX',    224, 307, { role: 'dlt',       membrane: true, w: 46, reaction: '43-aa 1-TM microprotein essential for DltABCD-mediated D-alanylation.' });
+  drawEnzyme(layerEnz, 'tacL',    288, 307, { role: 'lta',       membrane: true, w: 52, reaction: '9-TM LTA ligase transferring flipped TA polymers from Und-PP onto Glc-DAG.' });
   drawEnzyme(layerEnz, 'aatA',    356, 307, { role: 'precursor', membrane: true, w: 52, reaction: '4-TM UDP-GlcNAc 4,6-dehydratase initiating UDP-AATGal biosynthesis.' });
   drawEnzyme(layerEnz, 'spr1655', 426, 307, { role: 'gt',        membrane: true, w: 62, reaction: '1-TM PHPT initiating transferase loading AATGal-1-P onto Und-P.' });
   drawEnzyme(layerEnz, 'spr0091', 496, 307, { role: 'gt',        membrane: true, w: 62, reaction: '1-TM GT2 glucosyltransferase transferring D-Glc onto AATGal-PP-Und.' });
@@ -522,8 +524,8 @@ function drawTeichoicView(svg, byGene, helpers) {
   drawEnzyme(layerEnz, 'lytR',  754, 307, { role: 'lcp', membrane: true, w: 50, reaction: 'Primary bitopic LCP ligase transferring TA polymer onto PG MurNAc C6-OH.' });
   drawEnzyme(layerEnz, 'psr',   810, 307, { role: 'lcp', membrane: true, w: 46, reaction: 'Redundant bitopic LCP ligase transferring WTA/CPS onto PG MurNAc.' });
   drawEnzyme(layerEnz, 'cps2A', 868, 307, { role: 'lcp', membrane: true, w: 56, reaction: '3-TM LCP ligase (primary for CPS, redundant for WTA); synthetically lethal with walK.' });
-  drawArrow(layerArrows, 754, 280, 646, 138, { color: '#b85d27', marker: 'pw-arrow-pg', curve: 'M 754,280 Q 690,206 646,138' });
-  drawArrow(layerArrows, 810, 280, 650, 140, { dashed: true, color: '#b85d27', marker: 'pw-arrow-pg', curve: 'M 810,280 Q 740,210 650,140' });
+  drawArrow(layerArrows, 754, 280, 646, 138, { color: '#b85d27', marker: 'pw-arrow-pg', curve: 'M 754,280 Q 676,208 646,138' });
+  drawArrow(layerArrows, 810, 280, 650, 140, { dashed: true, color: '#b85d27', marker: 'pw-arrow-pg', curve: 'M 810,280 Q 702,216 650,140' });
 
   // Und-P Recycling Cluster
   drawEnzyme(layerEnz, 'uppP', 948,  307, { role: 'recycle', membrane: true, w: 52, reaction: 'Und-PP phosphatase dephosphorylating Und-PP to Und-P.' });
@@ -549,26 +551,26 @@ function drawTeichoicView(svg, byGene, helpers) {
   // ---- CYTOPLASMIC PRECURSORS & INNER-LEAFLET ASSEMBLY ----
 
   // 1. Choline -> CDP-Choline
-  textEl(68, 376, 'Choline', { 'text-anchor': 'middle', class: 'pw-met-tag' }, bg);
-  drawArrow(layerArrows, 68, 336, 68, 364, { color: '#2c6aa0', marker: 'pw-arrow' });
-  drawEnzyme(layerEnz, 'licA', 68, 408, { role: 'precursor', w: 54, reaction: 'Choline kinase phosphorylating imported choline to PCho.' });
-  drawArrow(layerArrows, 68, 382, 68, 396, { color: '#2c6aa0', marker: 'pw-arrow' });
-  drawEnzyme(layerEnz, 'licC', 68, 466, { role: 'precursor', w: 54, reaction: 'CTP:phosphocholine cytidylyltransferase synthesizing CDP-choline.' });
-  drawArrow(layerArrows, 68, 420, 68, 454, { color: '#2c6aa0', marker: 'pw-arrow' });
-  drawPill(layerGlycans, 'CDP-Cho', 68, 514, 'PCho', 66, 20);
-  drawArrow(layerArrows, 68, 478, 68, 504, { color: '#a84e24', marker: 'pw-arrow-pg' });
-  drawArrow(layerArrows, 68, 524, 690, 574, {
+  textEl(96, 376, 'Choline', { 'text-anchor': 'middle', class: 'pw-met-tag' }, bg);
+  drawArrow(layerArrows, 106, 336, 98, 364, { color: '#2c6aa0', marker: 'pw-arrow' });
+  drawEnzyme(layerEnz, 'licA', 96, 408, { role: 'precursor', w: 54, reaction: 'Choline kinase phosphorylating imported choline to PCho.' });
+  drawArrow(layerArrows, 96, 382, 96, 396, { color: '#2c6aa0', marker: 'pw-arrow' });
+  drawEnzyme(layerEnz, 'licC', 96, 466, { role: 'precursor', w: 54, reaction: 'CTP:phosphocholine cytidylyltransferase synthesizing CDP-choline.' });
+  drawArrow(layerArrows, 96, 420, 96, 454, { color: '#2c6aa0', marker: 'pw-arrow' });
+  drawPill(layerGlycans, 'CDP-Cho', 96, 514, 'PCho', 66, 20);
+  drawArrow(layerArrows, 96, 478, 96, 504, { color: '#a84e24', marker: 'pw-arrow-pg' });
+  drawArrow(layerArrows, 96, 524, 690, 574, {
     color: '#a84e24', marker: 'pw-arrow-pg',
-    curve: 'M 68,524 C 68,666 490,674 690,574',
+    curve: 'M 96,524 L 96,658 L 719,658 L 719,586',
   });
 
   // 2. D-Ala -> DltC -> DltB/X
-  drawPill(layerGlycans, 'D-Ala', 142, 488, 'D-Ala', 48, 20);
-  drawEnzyme(layerEnz, 'dltA', 142, 440, { role: 'dlt', w: 54, reaction: 'D-alanine--D-alanyl carrier protein ligase adenylating D-Ala onto DltC.' });
-  drawEnzyme(layerEnz, 'dltC', 142, 390, { role: 'dlt', w: 54, reaction: 'Cytoplasmic carrier protein shuttling D-Ala to DltB.' });
-  drawArrow(layerArrows, 142, 478, 142, 452, { color: '#8f6814', marker: 'pw-arrow' });
-  drawArrow(layerArrows, 142, 428, 142, 402, { color: '#8f6814', marker: 'pw-arrow' });
-  drawArrow(layerArrows, 142, 378, 142, 336, { color: '#8f6814', marker: 'pw-arrow' });
+  drawPill(layerGlycans, 'D-Ala', 170, 488, 'D-Ala', 48, 20);
+  drawEnzyme(layerEnz, 'dltA', 170, 440, { role: 'dlt', w: 54, reaction: 'D-alanine--D-alanyl carrier protein ligase adenylating D-Ala onto DltC.' });
+  drawEnzyme(layerEnz, 'dltC', 170, 390, { role: 'dlt', w: 54, reaction: 'Cytoplasmic carrier protein shuttling D-Ala to DltB.' });
+  drawArrow(layerArrows, 170, 478, 170, 452, { color: '#8f6814', marker: 'pw-arrow' });
+  drawArrow(layerArrows, 170, 428, 170, 402, { color: '#8f6814', marker: 'pw-arrow' });
+  drawArrow(layerArrows, 170, 378, 170, 336, { color: '#8f6814', marker: 'pw-arrow' });
 
   // 3. PgcA -> GalU -> UDP-Glc -> LafA / CpoA -> Glc-DAG
   drawEnzyme(layerEnz, 'pgcA', 226, 616, { role: 'precursor', w: 58, reaction: 'Phosphoglucomutase interconverting Glc-6-P and Glc-1-P.' });
@@ -684,9 +686,9 @@ function drawTeichoicView(svg, byGene, helpers) {
   textEl(652, 729, 'LytR (primary WTA), Psr, and Cps2A attach polymers onto MurNAc C6-OH.', { class: 'pw-int-v' }, bg);
   drawEnzyme(layerEnz, 'walK', 700, 750, { role: 'divisome', w: 56, h: 22, reaction: 'WalRK two-component sensor kinase; Δcps2A ΔwalK is synthetically lethal in D39.' });
   richTextEl(736, 754, ['← synthetic lethality with ', { em: 'cps2A' }, '; coordinates FtsW–PBP2x & RodA–PBP2b wall growth'], { class: 'pw-int-v' }, bg);
-  drawArrow(layerArrows, 728, 744, 868, 336, {
+  drawArrow(layerArrows, 1082, 750, 886, 336, {
     dashed: true, color: '#225d94', marker: 'pw-arrow-div',
-    curve: 'M 728,744 Q 900,560 874,336',
+    curve: 'M 1082,750 Q 1082,530 886,336',
   });
 }
 
@@ -767,9 +769,9 @@ function drawCapsuleView(svg, byGene, helpers) {
   // Cps2C extracellular PCP-2b loop modulating Cps2H polymerase
   drawArrow(layerArrows, 882, 282, 628, 282, {
     dashed: true, color: '#6d3a96', marker: 'pw-arrow-cps',
-    curve: 'M 882,282 Q 755,238 628,282',
+    curve: 'M 882,282 Q 768,246 628,282',
   });
-  textEl(760, 254, 'chain-length regulation', { 'text-anchor': 'middle', class: 'pw-bond-tag', fill: '#4a2369' }, bg);
+  textEl(776, 260, 'chain-length regulation', { 'text-anchor': 'middle', class: 'pw-bond-tag', fill: '#4a2369' }, bg);
 
   // ---- Membrane-Spanning Proteins (y = 307) ----
   drawEnzyme(layerEnz, 'cps2E', 226, 307, { role: 'cps', membrane: true, w: 60, reaction: 'Initiating transferase (WchA) loading Glc-1-P onto Und-P (step 1).' });
@@ -825,16 +827,16 @@ function drawCapsuleView(svg, byGene, helpers) {
   drawArrow(layerArrows, 124, 446, 96, 446, { color: '#7b3c79', marker: 'pw-arrow-cps' });
   drawPill(layerGlycans, 'UDP-GlcA', 66, 392, 'metabolite', 70, 20);
   drawArrow(layerArrows, 66, 434, 66, 402, { color: '#7b3c79', marker: 'pw-arrow-cps' });
-  drawArrow(layerArrows, 102, 392, 586, 420, {
+  drawArrow(layerArrows, 102, 392, 586, 422, {
     dashed: true, color: '#7b3c79', marker: 'pw-arrow-cps',
-    curve: 'M 102,392 Q 360,348 586,420',
+    curve: 'M 102,388 L 102,374 L 586,374 L 586,422',
   });
 
   // UDP-Glc feeds Cps2E and Cps2G
   drawArrow(layerArrows, 174, 436, 214, 336, { color: '#7b3c79', marker: 'pw-arrow-cps' });
-  drawArrow(layerArrows, 192, 446, 474, 412, {
+  drawArrow(layerArrows, 192, 446, 504, 422, {
     dashed: true, color: '#7b3c79', marker: 'pw-arrow-cps',
-    curve: 'M 192,446 Q 330,398 474,412',
+    curve: 'M 192,446 L 204,446 L 204,386 L 504,386 L 504,422',
   });
 
   // dTDP-L-Rha pathway: Glc-1-P -> Cps2L (RfbA) -> Cps2N (RfbB) -> Cps2M (RfbC) -> Cps2O (RfbD) -> dTDP-L-Rha
@@ -851,14 +853,16 @@ function drawCapsuleView(svg, byGene, helpers) {
   drawEnzyme(layerEnz, 'cps2M', 294, 640, { role: 'cps', w: 66, sub: 'RfbC', reaction: 'dTDP-4-dehydrorhamnose 3,5-epimerase (step 3).' });
   drawEnzyme(layerEnz, 'cps2O', 394, 640, { role: 'cps', w: 66, sub: 'RfbD', reaction: 'dTDP-4-dehydrorhamnose reductase (step 4).' });
   drawPill(layerGlycans, 'dTDP-L-Rha', 504, 640, 'metabolite', 80, 20);
-  drawArrow(layerArrows, 158, 570, 94, 624, { color: '#7b3c79', marker: 'pw-arrow-cps' });
+  drawArrow(layerArrows, 158, 570, 60, 640, {
+    color: '#7b3c79', marker: 'pw-arrow-cps',
+    curve: 'M 158,570 L 158,588 L 48,588 L 48,640 L 60,640',
+  });
   drawArrow(layerArrows, 128, 640, 160, 640, { color: '#7b3c79', marker: 'pw-arrow-cps' });
   drawArrow(layerArrows, 228, 640, 260, 640, { color: '#7b3c79', marker: 'pw-arrow-cps' });
   drawArrow(layerArrows, 328, 640, 360, 640, { color: '#7b3c79', marker: 'pw-arrow-cps' });
   drawArrow(layerArrows, 428, 640, 464, 640, { color: '#7b3c79', marker: 'pw-arrow-cps' });
-  drawArrow(layerArrows, 504, 628, 412, 530, {
+  drawArrow(layerArrows, 504, 628, 504, 528, {
     dashed: true, color: '#00A651', marker: 'pw-arrow-teal',
-    curve: 'M 504,628 Q 456,574 412,530',
   });
 
   // ---- Inner-Leaflet Hexasaccharide Assembly Frame (x = 216 .. 648, y = 398 .. 576) ----
@@ -913,9 +917,9 @@ function drawCapsuleView(svg, byGene, helpers) {
     curve: 'M 608,498 Q 642,412 544,336',
   });
 
-  // Note on cps2P exclusion inside assembly box
-  richTextEl(438, 566, ['Note: ', { em: 'cps2P' }, ' (SPD_0327) is a non-functional ', { em: 'glf' }, ' pseudogene remnant (excluded).'], {
-    'text-anchor': 'middle', class: 'pw-micro-note',
+  // Note on cps2P exclusion inside assembly box (left-aligned to stay clear of dTDP-L-Rha feed at x=504)
+  richTextEl(226, 568, ['Note: ', { em: 'cps2P' }, ' (SPD_0327) is a non-functional ', { em: 'glf' }, ' pseudogene remnant.'], {
+    'text-anchor': 'start', class: 'pw-micro-note',
   }, bg);
 
   // ---- Midcell Cps2C–Cps2D–Cps2B Hub & Divisome Coupling (x = 700 .. 1130, y = 398 .. 620) ----
@@ -943,11 +947,11 @@ function drawCapsuleView(svg, byGene, helpers) {
   drawArrow(layerArrows, 862, 458, 774, 508, { dashed: true, color: '#225d94', marker: 'pw-arrow-div' });
   drawArrow(layerArrows, 876, 458, 852, 508, { dashed: true, color: '#225d94', marker: 'pw-arrow-div' });
   drawArrow(layerArrows, 896, 458, 926, 508, { dashed: true, color: '#225d94', marker: 'pw-arrow-div' });
-  drawArrow(layerArrows, 914, 446, 1264, 336, {
+  drawArrow(layerArrows, 882, 458, 1264, 336, {
     dashed: true, color: '#225d94', marker: 'pw-arrow-div',
-    curve: 'M 914,446 Q 1120,468 1264,336',
+    curve: 'M 882,458 Q 1090,492 1264,336',
   });
-  textEl(1118, 468, 'Cps2D–MurJ midcell coordination', { 'text-anchor': 'middle', class: 'pw-micro-note', fill: '#174066' }, bg);
+  textEl(1124, 480, 'Cps2D–MurJ midcell coordination', { 'text-anchor': 'middle', class: 'pw-micro-note', fill: '#174066' }, bg);
 
   // Synthetic lethality arrow: cps2A <-> walK
   drawArrow(layerArrows, 690, 336, 1024, 534, {
@@ -1102,7 +1106,7 @@ function ensureFallbackStyles() {
     :where(.pw-legend-items) { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
     :where(.pw-leg-item) { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text, #1c2229); }
     :where(.pw-svg-wrap) { position: relative; background: var(--surface, #fff); border: 1px solid var(--line, #e2ddd2); border-radius: 12px; padding: 10px; overflow-x: auto; box-shadow: var(--shadow-sm, 0 1px 2px rgba(0,0,0,.05)); }
-    :where(.pw-svg) { display: block; width: 100%; min-width: 960px; height: auto; user-select: none; }
+    :where(.pw-svg) { display: block; width: 100%; height: auto; user-select: none; }
     :where(.pw-tooltip) { position: absolute; pointer-events: none; z-index: 30; width: 270px; background: rgba(28,34,41,0.96); color: #f4f6f8; border-radius: 9px; padding: 10px 12px; box-shadow: 0 8px 24px rgba(0,0,0,0.22); font-size: 12px; line-height: 1.45; }
     :where(.pw-tooltip[hidden]) { display: none; }
     :where(.pw-integration-grid) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 16px; }
@@ -1115,7 +1119,7 @@ function ensureFallbackStyles() {
     :where(.pw-gene-chip) { font: inherit; cursor: pointer; padding: 1px 7px; vertical-align: baseline; }
     :where(.pw-enzyme) { cursor: pointer; transition: filter 0.12s, transform 0.12s; }
     :where(.pw-enzyme:hover), :where(.pw-enzyme:focus) { filter: brightness(0.95); outline: none; }
-    :where(.pw-enz-name) { font: 700 10.5px var(--sans, sans-serif); font-style: italic; }
+    :where(.pw-enz-name) { font: 700 10.5px var(--sans, sans-serif); font-style: normal; }
     :where(.pw-enz-sub) { font: 600 8.5px var(--sans, sans-serif); opacity: 0.88; }
     :where(.pw-layer-tag) { font: 700 9.5px var(--sans, sans-serif); letter-spacing: 0.1em; fill: #96876c; }
     :where(.pw-cyto-tag) { fill: #69788b; }
@@ -1151,8 +1155,8 @@ export function renderPathwaysPage(container, DB, { onSelectGene, initialView = 
   let showLegend = true;
 
   const CAPTIONS = {
-    ta: 'Complete D39 lipoteichoic acid (LTA) and wall teichoic acid (WTA) synthesis: cytoplasmic precursor pathways (PgcA/GalU, AatA/AatB_TA, TarIJ, LicABC), Und-P assembly of the AATGal–Glc–Rib-ol-5P–GalNAc(PCho)–GalNAc(PCho) repeat unit, TarP/TarQ polymerization, TacF flipping, bifurcation to TacL (LTA) vs. LCP ligases (LytR/Psr/Cps2A → PG MurNAc C6-OH), DltXABCD D-alanylation, Und-P recycling, and PCho-anchored hydrolases.',
-    cps: 'Complete D39 serotype 2 capsular polysaccharide (*cps2*) synthesis: nucleotide-sugar precursors (PgcA/GalU, Cps2K, Cps2L/N/M/O), inner-leaflet hexasaccharide assembly on Und-P (Cps2E → Cps2T → Cps2F → Cps2G → Cps2I), Wzx flipping (Cps2J), Wzy polymerization (Cps2H) regulated by the midcell Cps2C–Cps2D–Cps2B tyrosine-kinase hub, LCP transfer onto PG MurNAc C6-OH (Cps2A, redundant with LytR/Psr), and Und-P recycling.',
+    ta: 'Lipoteichoic acid (LTA) and wall teichoic acid (WTA) synthesis in D39: cytoplasmic precursors (PgcA/GalU, AatA/AatB, TarIJ, and LicABC), Und-P assembly of the AATGal–Glc–Rib-ol-5P–GalNAc(PCho)–GalNAc(PCho) repeat unit, TarP/TarQ polymerization, TacF export, bifurcation to TacL (LTA) or LCP ligases (LytR/Psr/Cps2A onto PG MurNAc C6-OH), DltXABCD D-alanylation, Und-P recycling, and PCho-anchored hydrolases.',
+    cps: 'Serotype 2 capsular polysaccharide (*cps2*) synthesis in D39: nucleotide-sugar precursors (PgcA/GalU, Cps2K, and Cps2L/N/M/O), inner-leaflet hexasaccharide assembly on Und-P (Cps2E, Cps2T, Cps2F, Cps2G, and Cps2I), Wzx flipping (Cps2J), Wzy polymerization (Cps2H) regulated by the midcell Cps2C–Cps2D–Cps2B hub, LCP ligation onto PG MurNAc C6-OH (Cps2A, redundant with LytR/Psr), and Und-P recycling.',
   };
 
   container.innerHTML = `

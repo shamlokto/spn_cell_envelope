@@ -1,12 +1,24 @@
 // Interactive process-split cross-section maps of the Streptococcus pneumoniae D39 (serotype 2) cell envelope.
 // Reuses one consistent anatomical template (Extracellular / PG Wall -> Cytoplasmic Membrane Bilayer -> Cytoplasm)
-// across 4 uncluttered process views so every membrane protein physically spans the bilayer.
+// across 5 uncluttered process views so every membrane protein physically spans the bilayer.
 
 import { ASSEMBLIES } from './assemblies.js';
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) =>
   ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// Standard bacterial protein nomenclature (upright capitalized first letter; PBP uppercase).
+const PROTEIN_OVERRIDES = {
+  pbp1a: 'PBP1a', pbp1b: 'PBP1b', pbp2a: 'PBP2a', pbp2b: 'PBP2b', pbp2x: 'PBP2x',
+  aatb_ta: 'AatB',
+};
+export function formatProteinName(gene) {
+  if (!gene) return '';
+  const low = String(gene).toLowerCase();
+  if (PROTEIN_OVERRIDES[low]) return PROTEIN_OVERRIDES[low];
+  return gene.charAt(0).toUpperCase() + gene.slice(1);
+}
 
 export const GROUP_COLORS = {
   divisome:        { fill: '#2c6aa0', stroke: '#1d4970', light: '#e4f0fa', label: 'Divisome & Z-ring' },
@@ -19,18 +31,18 @@ export const GROUP_COLORS = {
   capsule:         { fill: '#8e4a8c', stroke: '#5d2b5c', light: '#f5e8f5', label: 'Serotype 2 capsule (cps2)' },
 };
 
-// Shared anatomical template across all 4 views (viewBox 0 0 1180 572):
+// Shared anatomical template across all 5 views (viewBox 0 0 1180 612):
 // PG cell wall: y = 68..184 (dipping to 210 at midcell on Divisome)
 // Cytoplasmic membrane bilayer: y = 220..262 (dipping to 238..280 at midcell on Divisome)
-// Cytoplasm: y = 262..560
+// Cytoplasm: y = 262..606
 
 const PROCESS_VIEWS = [
   {
     id: 'divisome',
-    title: '1. Divisome & Cell Division',
+    title: '1. Divisome & Division',
     count: 29,
     septumDip: true,
-    caption: 'Midcell Z-ring positioning, septal PG synthesis (FtsW–PBP2x & DivIB–DivIC–FtsL), FtsEX–PcsB remodeling, StkP/PhpP & WalRK signaling, and chromosome segregation (Briggs et al. 2021).',
+    caption: 'Midcell Z-ring positioning, septal PG synthesis (FtsW–PBP2x and DivIB–DivIC–FtsL), FtsEX–PcsB cell separation, StkP/PhpP and WalRK signaling, and chromosome segregation (Briggs et al. 2021).',
     zones: [
       { x: 215, text: 'POSITIONING & CHROMOSOME COUPLING', cls: 'zone-h div' },
       { x: 622, text: 'SEPTAL DIVISOME & Z-RING (INNER RING)', cls: 'zone-h div' },
@@ -107,10 +119,10 @@ const PROCESS_VIEWS = [
 
   {
     id: 'elongasome',
-    title: '2. Elongasome, PBPs & PG Remodeling',
+    title: '2. Elongasome & PBPs',
     count: 23,
     septumDip: false,
-    caption: 'Peripheral PG elongation (Rod complex, CozEa/b, CopD, MpgA/B), class A PBPs and regulators (GarP–PBP1a, MacP–PBP2a, PBP1b), carboxypeptidases (DacB/C), PG modification (PgdA/OatA), Sortase A, and surface hydrolases.',
+    caption: 'Peripheral PG elongation (Rod complex, CozEa/b, CopD, and MpgA/B), class A PBPs and regulators (GarP–PBP1a, MacP–PBP2a, and PBP1b), carboxypeptidases (DacB/C), PG modification (PgdA/OatA), Sortase A, and surface hydrolases.',
     zones: [
       { x: 255, text: 'PERIPHERAL ELONGASOME (OUTER RING)', cls: 'zone-h elong' },
       { x: 690, text: 'CLASS A PBPs & REGULATORS', cls: 'zone-h pbp' },
@@ -150,15 +162,15 @@ const PROCESS_VIEWS = [
     ],
     arrows: [],
     notes: [
-      { x: 590, y: 372, text: 'All 18 integral membrane enzymes above span the cytoplasmic bilayer; DacB (lipoprotein) and DacC (C-term amphipathic helix) anchor to the outer leaflet.' },
+      { x: 590, y: 372, text: 'All 18 integral membrane proteins span the cytoplasmic bilayer; DacB (lipoprotein) and DacC (C-terminal amphipathic helix) anchor to the outer leaflet.' },
     ],
   },
 
   {
     id: 'precursors',
-    title: '3. PG Precursors & Und-P Cycle',
+    title: '3. PG Precursors & Und-P',
     septumDip: false,
-    caption: 'Complete peptidoglycan precursor flux with chemical intermediates: hexosamine synthesis (Fru-6-P → UDP-GlcNAc), soluble Mur cascade (UDP-GlcNAc → Park\'s nucleotide), D-amino acid supply, inner-leaflet Lipid I/II synthesis & modification, Lipid II flipping (MurJ), PG polymerization, and Und-P carrier recycling.',
+    caption: 'Peptidoglycan precursor synthesis and Und-P carrier recycling: hexosamine synthesis (Fru-6-P to UDP-GlcNAc), the soluble Mur cascade (UDP-GlcNAc to Park\'s nucleotide), D-amino acid supply, Lipid I/II assembly and modification, Lipid II flipping by MurJ, and Und-P recovery.',
     zones: [
       { x: 280, text: 'LIPID I / II SYNTHESIS & MODIFICATION', cls: 'zone-h pbp' },
       { x: 640, text: 'LIPID II FLIPPING & PG POLYMERIZATION', cls: 'zone-h div' },
@@ -263,14 +275,14 @@ const PROCESS_VIEWS = [
       { gene: 'murN',   x: 630, y: 356, shape: 'enzyme',     zone: 'Lipid II peptide branching', group: 'PG_modification' },
       // De novo Und-PP synthase
       { gene: 'uppS',   x: 896, y: 342, shape: 'enzyme',     zone: 'Und-PP lipid carrier synthase', group: 'PG_synthesis' },
-      // Cytoplasmic Row 1: Hexosamine enzymes & D-amino acid racemases/ligase (seated cleanly below headers, above reaction arrows)
+      // Cytoplasmic Row 1: Hexosamine enzymes & D-amino acid racemases/ligase
       { gene: 'glmS',   x: 128, y: 428, shape: 'enzyme',     zone: 'UDP-GlcNAc biosynthesis', group: 'PG_synthesis' },
       { gene: 'glmM',   x: 238, y: 428, shape: 'enzyme',     zone: 'UDP-GlcNAc biosynthesis', group: 'PG_synthesis' },
       { gene: 'glmU',   x: 346, y: 428, shape: 'enzyme',     zone: 'UDP-GlcNAc biosynthesis', group: 'PG_synthesis' },
       { gene: 'murI',   x: 576, y: 428, shape: 'enzyme',     zone: 'Glutamate racemase (feeds MurD)', group: 'PG_synthesis' },
       { gene: 'alr',    x: 812, y: 428, shape: 'enzyme',     zone: 'Alanine racemase (feeds Ddl)', group: 'PG_synthesis' },
       { gene: 'ddl',    x: 944, y: 428, shape: 'enzyme',     zone: 'D-Ala-D-Ala ligase (feeds MurF)', group: 'PG_synthesis' },
-      // Cytoplasmic Row 2: Soluble Mur cascade enzymes (seated cleanly below header, above substrate->product arrows)
+      // Cytoplasmic Row 2: Soluble Mur cascade enzymes
       { gene: 'murA',   x: 92,  y: 528, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
       { gene: 'murZ',   x: 154, y: 528, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
       { gene: 'murB',   x: 264, y: 528, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
@@ -284,140 +296,208 @@ const PROCESS_VIEWS = [
   },
 
   {
-    id: 'polymers',
-    title: '4. Teichoic Acids & Serotype 2 Capsule',
+    id: 'teichoic',
+    title: '4. Teichoic Acids (LTA & WTA)',
     septumDip: false,
-    caption: 'Secondary cell-wall polymers sharing the Und-P carrier with explicit intermediates: choline/ribitol-P activation, TA repeat-unit assembly & flipping (Spr1655, TarPQ, TacF), LTA/WTA attachment (LafA/CpoA, TacL, LytR/Psr), D-alanylation (DltABCD), and serotype 2 capsule (cps2) hexasaccharide assembly.',
+    caption: 'Lipoteichoic and wall teichoic acid assembly on Und-P: choline uptake and CDP-choline activation (Lic), CDP-ribitol synthesis (Tar), repeat-unit polymerization and flipping (Spr1655, TarPQ, TacF), LTA glycolipid anchoring (LafA/CpoA, TacL), WTA ligation (LytR/Psr), and D-alanylation (DltABCD).',
     zones: [
-      { x: 325, text: 'TEICHOIC ACID (WTA / LTA), CHOLINE & D-ALANYLATION', cls: 'zone-h elong' },
-      { x: 915, text: 'SEROTYPE 2 CAPSULE (D39 cps2)', cls: 'zone-h pbp' },
+      { x: 260, text: 'CHOLINE UPTAKE & REPEAT-UNIT ASSEMBLY', cls: 'zone-h elong' },
+      { x: 675, text: 'FLIPPING, LTA ANCHORING & WTA LIGATION', cls: 'zone-h div' },
+      { x: 1025, text: 'D-ALANYLATION (Dlt)', cls: 'zone-h pbp' },
     ],
     subpanels: [
-      { x: 32,  y: 392, w: 428, h: 86, title: 'CHOLINE ACTIVATION & TA DECORATION (Lic)' },
-      { x: 472, y: 392, w: 176, h: 86, title: 'D-ALANYLATION (Dlt)' },
-      { x: 32,  y: 492, w: 322, h: 86, title: 'CDP-RIBITOL SYNTHESIS (Tar)' },
-      { x: 676, y: 392, w: 478, h: 86, title: 'CPS2 HEXASACCHARIDE REPEAT-UNIT ASSEMBLY' },
-      { x: 926, y: 492, w: 228, h: 86, title: 'CpsBCD TYROSINE-KINASE HUB' },
+      { x: 50,  y: 394, w: 500, h: 86, title: 'CHOLINE ACTIVATION & TA PHOSPHOCHOLINATION (Lic)' },
+      { x: 586, y: 394, w: 300, h: 86, title: 'GLYCOLIPID LTA ANCHOR (LafA / CpoA)' },
+      { x: 912, y: 394, w: 232, h: 86, title: 'D-ALANYLATION (DltA / DltC)' },
+      { x: 50,  y: 496, w: 390, h: 86, title: 'CDP-RIBITOL SYNTHESIS (TarJ / TarI)' },
     ],
     metabolites: [
-      // Left — Extracellular / PG Wall (TA)
-      { x: 114, y: 162, w: 66,  label: 'Cho (out)' },
-      { x: 328, y: 148, w: 112, label: 'Und-PP–(RU)ₙ', key: true },
-      { x: 386, y: 102, w: 86,  label: 'LTA (mem.)', key: true },
-      { x: 478, y: 102, w: 78,  label: 'WTA–PG', key: true },
-      // Left — Inner Leaflet (TA & Glycolipid anchor)
-      { x: 110, y: 312, w: 60,  label: 'Cho (in)' },
-      { x: 174, y: 312, w: 52,  label: 'Und-P', key: true },
-      { x: 248, y: 312, w: 82,  label: 'Und-PP–RU', key: true },
-      { x: 342, y: 312, w: 94,  label: 'Und-PP–(RU)ₙ' },
-      { x: 374, y: 364, w: 44,  label: 'DAG' },
-      { x: 468, y: 364, w: 68,  label: 'Glc-DAG', key: true },
-      { x: 562, y: 364, w: 80,  label: 'Gal-Glc-DAG' },
-      // Left — Cytoplasmic Subpanels (Lic, Dlt, Tar)
-      { x: 74,  y: 460, w: 46,  label: 'Cho' },
-      { x: 168, y: 460, w: 58,  label: 'P-Cho' },
-      { x: 274, y: 460, w: 74,  label: 'CDP-Cho', key: true },
-      { x: 408, y: 460, w: 80,  label: 'PCho–RU' },
-      { x: 508, y: 460, w: 52,  label: 'D-Ala' },
-      { x: 600, y: 460, w: 82,  label: 'D-Ala–DltC', key: true },
-      { x: 72,  y: 560, w: 58,  label: 'Ru-5-P' },
-      { x: 184, y: 560, w: 74,  label: 'Rib-ol-5-P' },
-      { x: 300, y: 560, w: 84,  label: 'CDP-Rib-ol', key: true },
-      // Right — Extracellular / PG Wall (Capsule)
-      { x: 824, y: 152, w: 102, label: 'Und-PP–RU', key: true },
-      { x: 954, y: 152, w: 96,  label: 'Und-PP–CPS', key: true },
-      { x: 1086, y: 104, w: 84, label: 'CPS2–PG', key: true },
-      // Right — Inner Leaflet (Capsule)
-      { x: 738, y: 312, w: 92,  label: 'Und-PP–Glc', key: true },
-      { x: 824, y: 312, w: 92,  label: 'Und-PP–RU', key: true },
-      // Right — Cytoplasmic Subpanel (CPS2 Hexasaccharide)
-      { x: 708, y: 460, w: 50,  label: '–Glc' },
-      { x: 792, y: 460, w: 52,  label: '–Rha' },
-      { x: 890, y: 460, w: 58,  label: '–Rha₃' },
-      { x: 988, y: 460, w: 58,  label: '–(Glc)' },
-      { x: 1098, y: 460, w: 86, label: '–GlcA (RU)', key: true },
+      // Extracellular / PG Wall
+      { x: 132, y: 158, w: 80,  label: 'Choline (out)' },
+      { x: 540, y: 156, w: 120, label: 'Und-PP–(RU)ₙ', key: true },
+      { x: 660, y: 106, w: 128, label: 'LTA (Glc-DAG–TA)', key: true },
+      { x: 838, y: 106, w: 112, label: 'WTA (on PG)', key: true },
+      // Inner Leaflet
+      { x: 132, y: 312, w: 76,  label: 'Choline (in)' },
+      { x: 256, y: 312, w: 62,  label: 'Und-P', key: true },
+      { x: 378, y: 312, w: 92,  label: 'Und-PP–RU', key: true },
+      { x: 540, y: 312, w: 106, label: 'Und-PP–(RU)ₙ' },
+      // Subpanel 1: Lic
+      { x: 92,  y: 462, w: 54,  label: 'Choline' },
+      { x: 204, y: 462, w: 62,  label: 'P-Cho' },
+      { x: 332, y: 462, w: 78,  label: 'CDP-Cho', key: true },
+      { x: 484, y: 462, w: 88,  label: 'PCho–RU' },
+      // Subpanel 2: Glycolipid LTA anchor
+      { x: 622, y: 462, w: 50,  label: 'DAG' },
+      { x: 726, y: 462, w: 76,  label: 'Glc-DAG', key: true },
+      { x: 834, y: 462, w: 88,  label: 'Gal-Glc-DAG' },
+      // Subpanel 3: D-Alanylation
+      { x: 954, y: 462, w: 56,  label: 'D-Ala' },
+      { x: 1074, y: 462, w: 90, label: 'D-Ala–DltC', key: true },
+      // Subpanel 4: CDP-Ribitol
+      { x: 104, y: 564, w: 80,  label: 'Ribulose-5-P' },
+      { x: 242, y: 564, w: 84,  label: 'Ribitol-5-P' },
+      { x: 382, y: 564, w: 90,  label: 'CDP-Ribitol', key: true },
     ],
     rxns: [
-      // Choline uptake: Cho (out) -> LicB -> Cho (in) -> Lic subpanel
-      { d: 'M 114,176 L 114,296' },
-      { d: 'M 110,326 L 110,384 L 74,384 L 74,444' },
-      // Lic pathway: Cho -> P-Cho -> CDP-Cho -> PCho-RU (decorates Und-PP-RU)
-      { d: 'M 100,460 L 136,460' },
-      { d: 'M 200,460 L 234,460' },
-      { d: 'M 314,460 L 364,460' },
-      { d: 'M 408,446 L 408,384 L 254,384 L 254,328', dashed: true },
-      // Tar pathway: Ru-5-P -> Rib-ol-5-P -> CDP-Rib-ol (feeds Und-PP-RU)
-      { d: 'M 104,560 L 144,560' },
-      { d: 'M 224,560 L 254,560' },
-      { d: 'M 344,560 L 366,560 L 366,484 L 238,484 L 238,328', dashed: true },
-      // TA initiation, polymerization, flipping & LTA/WTA attachment
-      { d: 'M 168,298 L 168,274' },
-      { d: 'M 202,312 L 205,312' },
-      { d: 'M 290,312 L 294,312' },
-      { d: 'M 328,298 L 328,164' }, // TacF flip
-      { d: 'M 358,136 L 376,118' }, // -> LTA
-      { d: 'M 382,148 L 448,118' }, // -> WTA-PG
-      // Glycolipid LTA anchor: DAG -> Glc-DAG (feeds TacL) -> Gal-Glc-DAG
-      { d: 'M 398,364 L 430,364' },
-      { d: 'M 504,364 L 519,364' },
-      { d: 'M 468,350 L 468,294 L 386,294 L 386,276', dashed: true },
-      // D-Alanylation: D-Ala -> D-Ala-DltC -> DltB/D -> WTA/LTA (routes cleanly right of cpoA)
-      { d: 'M 536,460 L 556,460' },
-      { d: 'M 616,446 L 616,292 L 560,292 L 560,276', dashed: true },
-      { d: 'M 588,194 Q 564,124 522,106', dashed: true, label: '+ D-Ala', lx: 572, ly: 136 },
-      // CPS2 initiation & hexasaccharide assembly
-      { d: 'M 738,266 L 738,296' },
-      { d: 'M 738,326 L 738,384 L 708,384 L 708,444' },
-      { d: 'M 736,460 L 762,460' },
-      { d: 'M 820,460 L 858,460' },
-      { d: 'M 922,460 L 956,460' },
-      { d: 'M 1020,460 L 1052,460' },
-      // Completed hexasaccharide RU -> Und-PP-RU -> Cps2J flip -> Cps2H polymerize -> Cps2A attach to PG
-      { d: 'M 1098,446 L 1098,376 L 824,376 L 824,328' },
-      { d: 'M 824,298 L 824,168' }, // Cps2J flip
-      { d: 'M 878,152 L 903,152' }, // Cps2H polymerize
-      { d: 'M 1004,152 L 1062,120' }, // Cps2A attach to PG
-      // CpsBCD regulatory hub: Cps2C <-> Cps2D <-> Cps2B (routes cleanly around right edge, zero crossings)
-      { d: 'M 996,286 L 996,304 L 1160,304 L 1160,536 L 1126,536', dashed: true },
-      { d: 'M 1068,536 L 1018,536', dashed: true, label: 'P-Tyr', lx: 1044, ly: 526 },
+      // Choline uptake -> Lic
+      { d: 'M 132,172 L 132,296' },
+      { d: 'M 132,326 L 132,380 L 92,380 L 92,446' },
+      { d: 'M 122,462 L 169,462' },
+      { d: 'M 238,462 L 289,462' },
+      { d: 'M 374,462 L 436,462' },
+      // PCho-RU decorates Und-PP-RU
+      { d: 'M 484,448 L 484,374 L 388,374 L 388,328', dashed: true },
+      // CDP-Ribitol synthesis -> feeds Und-PP-RU
+      { d: 'M 148,564 L 196,564' },
+      { d: 'M 288,564 L 333,564' },
+      { d: 'M 430,564 L 458,564 L 458,488 L 368,488 L 368,328', dashed: true },
+      // Initiation, polymerization, flipping & branching to LTA / WTA
+      { d: 'M 256,298 L 256,274' },
+      { d: 'M 290,312 L 328,312' },
+      { d: 'M 428,312 L 483,312' },
+      { d: 'M 540,298 L 540,172' }, // TacF flip
+      { d: 'M 588,142 L 628,120' }, // -> LTA
+      { d: 'M 604,156 L 784,120' }, // -> WTA
+      // Glycolipid LTA anchor -> feeds TacL
+      { d: 'M 650,462 L 684,462' },
+      { d: 'M 768,462 L 786,462' },
+      { d: 'M 726,448 L 726,356 L 656,356 L 656,276', dashed: true },
+      // D-Alanylation -> DltB/DltD -> WTA / LTA
+      { d: 'M 986,462 L 1025,462' },
+      { d: 'M 1074,448 L 1074,356 L 990,356 L 990,276', dashed: true },
+      { d: 'M 1044,190 Q 980,118 898,106', dashed: true, label: '+ D-Ala', lx: 988, ly: 130 },
     ],
     halos: [],
     nodes: [
-      // Membrane-spanning — Left: Teichoic acid & Dlt (ALL 10 physically span y = 220..262!)
-      { gene: 'licB',    x: 114, y: 241, shape: 'multiTM',    zone: 'Choline uptake permease', group: 'teichoic_acid', labelDy: -30 },
-      { gene: 'spr1655', x: 168, y: 248, shape: 'bitopicBot', zone: 'Initiating AATGal-1-P transferase', group: 'teichoic_acid', labelDy: -34 },
-      { gene: 'tarP',    x: 222, y: 241, shape: 'multiTM',    zone: 'TA repeating-unit polymerase (12-TM)', group: 'teichoic_acid', labelDy: -30 },
-      { gene: 'tarQ',    x: 274, y: 218, shape: 'bitopicTop', zone: 'TA polymerase partner (2-TM)', group: 'teichoic_acid', labelDy: -38 },
-      { gene: 'tacF',    x: 328, y: 241, shape: 'seds',       zone: 'Teichoic acid flippase (14-TM)', group: 'teichoic_acid', labelDy: 36 },
-      { gene: 'tacL',    x: 386, y: 241, shape: 'multiTM',    zone: 'LTA glycolipid ligase', group: 'teichoic_acid', labelDy: 36 },
-      { gene: 'lytR',    x: 444, y: 218, shape: 'bitopicTop', zone: 'Primary LCP WTA/CPS ligase', group: 'teichoic_acid', labelDy: -38 },
-      { gene: 'psr',     x: 498, y: 218, shape: 'bitopicTop', zone: 'Redundant LCP wall ligase', group: 'teichoic_acid', labelDy: -38 },
-      { gene: 'dltB',    x: 560, y: 241, shape: 'multiTM',    zone: 'Teichoic acid D-alanylation (MBOAT)', group: 'PG_modification', labelDy: 36 },
-      { gene: 'dltD',    x: 616, y: 218, shape: 'bitopicTop', zone: 'Extracytoplasmic D-alanyltransferase', group: 'PG_modification', labelDy: -38 },
-      // Membrane-spanning — Right: Serotype 2 Capsule cps2 (ALL 5 physically span y = 220..262!)
-      { gene: 'cps2E',   x: 738, y: 241, shape: 'multiTM4',   zone: 'Capsule initiating transferase (WchA)', group: 'capsule', labelDy: -28 },
-      { gene: 'cps2J',   x: 824, y: 241, shape: 'seds',       zone: 'Capsule Wzx flippase (14-TM)', group: 'capsule', labelDy: 36 },
-      { gene: 'cps2H',   x: 910, y: 241, shape: 'multiTM',    zone: 'Capsule Wzy polymerase', group: 'capsule', labelDy: 36 },
-      { gene: 'cps2C',   x: 996, y: 238, shape: 'bitopic',    zone: 'Capsule PCP-2B co-polymerase', group: 'capsule', labelDy: -41 },
-      { gene: 'cps2A',   x: 1086, y: 218, shape: 'bitopicTop', zone: 'Capsule LCP ligase', group: 'capsule', labelDy: -38 },
-      // Cytoplasm — Left: LTA glycolipid anchors, Choline, Ribitol-P & DltA/C
-      { gene: 'lafA',    x: 416, y: 332, shape: 'enzyme',     zone: 'Glc-DAG synthase (LTA anchor)', group: 'teichoic_acid' },
-      { gene: 'cpoA',    x: 514, y: 332, shape: 'enzyme',     zone: 'Gal-Glc-DAG synthase', group: 'teichoic_acid' },
-      { gene: 'licA',    x: 114, y: 428, shape: 'enzyme',     zone: 'Choline kinase', group: 'teichoic_acid' },
-      { gene: 'licC',    x: 218, y: 428, shape: 'enzyme',     zone: 'CDP-choline cytidylyltransferase', group: 'teichoic_acid' },
-      { gene: 'licD1',   x: 334, y: 428, shape: 'enzyme',     zone: 'TA phosphocholine transferase 1', group: 'teichoic_acid' },
-      { gene: 'licD2',   x: 396, y: 428, shape: 'enzyme',     zone: 'TA phosphocholine transferase 2', group: 'teichoic_acid' },
-      { gene: 'tarJ',    x: 124, y: 528, shape: 'enzyme',     zone: 'Ribulose-5-P reductase', group: 'teichoic_acid' },
-      { gene: 'tarI',    x: 240, y: 528, shape: 'enzyme',     zone: 'CDP-ribitol cytidylyltransferase', group: 'teichoic_acid' },
-      { gene: 'dltA',    x: 524, y: 428, shape: 'enzyme',     zone: 'D-Ala adenylation ligase', group: 'PG_modification' },
-      { gene: 'dltC',    x: 590, y: 428, shape: 'enzyme',     zone: 'D-alanyl carrier protein', group: 'PG_modification' },
-      // Cytoplasm — Right: Capsule hexasaccharide glycosyltransferases & CpsBCD hub
-      { gene: 'cps2T',   x: 748, y: 428, shape: 'enzyme',     zone: 'β1→4 rhamnosyltransferase (WchF)', group: 'capsule' },
-      { gene: 'cps2F',   x: 842, y: 428, shape: 'enzyme',     zone: 'Bifunctional α1→3 rhamnosyltransferase', group: 'capsule' },
-      { gene: 'cps2G',   x: 940, y: 428, shape: 'enzyme',     zone: 'α1→2 branch glucosyltransferase', group: 'capsule' },
-      { gene: 'cps2I',   x: 1038, y: 428, shape: 'enzyme',    zone: 'α1→6 glucuronosyltransferase', group: 'capsule' },
-      { gene: 'cps2D',   x: 996, y: 536, shape: 'glob',       zone: 'Capsule BY-kinase (activated by Cps2C)', group: 'capsule' },
-      { gene: 'cps2B',   x: 1094, y: 536, shape: 'glob',      zone: 'Capsule PHP tyrosine phosphatase', group: 'capsule' },
+      // Membrane-spanning (ALL 10 span y = 220..262 with wide spacing & unobstructed MEMBRANE label)
+      { gene: 'licB',    x: 132, y: 241, shape: 'multiTM',    zone: 'Choline uptake permease', group: 'teichoic_acid', labelDy: -30 },
+      { gene: 'spr1655', x: 256, y: 248, shape: 'bitopicBot', zone: 'Initiating AATGal-1-P transferase', group: 'teichoic_acid', labelDy: -34 },
+      { gene: 'tarP',    x: 378, y: 241, shape: 'multiTM',    zone: 'TA repeating-unit polymerase (12-TM)', group: 'teichoic_acid', labelDy: -30 },
+      { gene: 'tarQ',    x: 454, y: 218, shape: 'bitopicTop', zone: 'TA polymerase partner (2-TM)', group: 'teichoic_acid', labelDy: -38 },
+      { gene: 'tacF',    x: 540, y: 241, shape: 'seds',       zone: 'Teichoic acid flippase (14-TM)', group: 'teichoic_acid', labelDy: 36 },
+      { gene: 'tacL',    x: 656, y: 241, shape: 'multiTM',    zone: 'LTA glycolipid ligase', group: 'teichoic_acid', labelDy: 36 },
+      { gene: 'lytR',    x: 786, y: 218, shape: 'bitopicTop', zone: 'Primary LCP WTA/CPS ligase', group: 'teichoic_acid', labelDy: -38 },
+      { gene: 'psr',     x: 874, y: 218, shape: 'bitopicTop', zone: 'Redundant LCP wall ligase', group: 'teichoic_acid', labelDy: -38 },
+      { gene: 'dltB',    x: 990, y: 241, shape: 'multiTM',    zone: 'Teichoic acid D-alanylation (MBOAT)', group: 'PG_modification', labelDy: 36 },
+      { gene: 'dltD',    x: 1084, y: 218, shape: 'bitopicTop', zone: 'Extracytoplasmic D-alanyltransferase', group: 'PG_modification', labelDy: -38 },
+      // Cytoplasm — Lic, LafA/CpoA, DltA/C, TarJ/I
+      { gene: 'licA',    x: 146, y: 430, shape: 'enzyme',     zone: 'Choline kinase', group: 'teichoic_acid' },
+      { gene: 'licC',    x: 266, y: 430, shape: 'enzyme',     zone: 'CDP-choline cytidylyltransferase', group: 'teichoic_acid' },
+      { gene: 'licD1',   x: 386, y: 430, shape: 'enzyme',     zone: 'TA phosphocholine transferase 1', group: 'teichoic_acid' },
+      { gene: 'licD2',   x: 456, y: 430, shape: 'enzyme',     zone: 'TA phosphocholine transferase 2', group: 'teichoic_acid' },
+      { gene: 'lafA',    x: 672, y: 430, shape: 'enzyme',     zone: 'Glc-DAG synthase (LTA anchor)', group: 'teichoic_acid' },
+      { gene: 'cpoA',    x: 784, y: 430, shape: 'enzyme',     zone: 'Gal-Glc-DAG synthase', group: 'teichoic_acid' },
+      { gene: 'dltA',    x: 980, y: 430, shape: 'enzyme',     zone: 'D-Ala adenylation ligase', group: 'PG_modification' },
+      { gene: 'dltC',    x: 1064, y: 430, shape: 'enzyme',    zone: 'D-alanyl carrier protein', group: 'PG_modification' },
+      { gene: 'tarJ',    x: 170, y: 532, shape: 'enzyme',     zone: 'Ribulose-5-P reductase', group: 'teichoic_acid' },
+      { gene: 'tarI',    x: 310, y: 532, shape: 'enzyme',     zone: 'CDP-ribitol cytidylyltransferase', group: 'teichoic_acid' },
+    ],
+    arrows: [],
+    notes: [],
+  },
+
+  {
+    id: 'capsule',
+    title: '5. Serotype 2 Capsule (cps2)',
+    septumDip: false,
+    caption: 'Serotype 2 capsular polysaccharide (cps2) synthesis on Und-P: nucleotide-sugar precursor synthesis (PgcA, GalU, Cps2K, and Cps2L/N/M/O), hexasaccharide repeat-unit assembly (Cps2E/T/F/G/I), Wzx/Wzy export and polymerization (Cps2J/H), PG attachment (Cps2A), and Cps2BCD tyrosine-kinase regulation.',
+    zones: [
+      { x: 250, text: 'INITIATION & REPEAT-UNIT ASSEMBLY', cls: 'zone-h pbp' },
+      { x: 640, text: 'Wzx FLIPPING & Wzy POLYMERIZATION', cls: 'zone-h div' },
+      { x: 1005, text: 'LCP ATTACHMENT & CpsBCD HUB', cls: 'zone-h pbp' },
+    ],
+    subpanels: [
+      { x: 46,  y: 392, w: 344, h: 88, title: 'UDP-Glc & UDP-GlcA PRECURSORS' },
+      { x: 418, y: 392, w: 506, h: 88, title: 'CPS2 HEXASACCHARIDE REPEAT-UNIT ASSEMBLY' },
+      { x: 944, y: 392, w: 204, h: 190, title: 'CpsBCD KINASE HUB' },
+      { x: 46,  y: 496, w: 580, h: 86, title: 'dTDP-L-RHAMNOSE PRECURSORS (RfbA / B / C / D)' },
+    ],
+    metabolites: [
+      // Extracellular / PG Wall
+      { x: 560, y: 152, w: 120, label: 'Und-PP–RU (out)', key: true },
+      { x: 750, y: 152, w: 112, label: 'Und-PP–CPS', key: true },
+      { x: 954, y: 106, w: 116, label: 'CPS2 (on PG)', key: true },
+      // Inner Leaflet
+      { x: 154, y: 312, w: 62,  label: 'Und-P', key: true },
+      { x: 280, y: 312, w: 96,  label: 'Und-PP–Glc', key: true },
+      { x: 560, y: 312, w: 110, label: 'Und-PP–RU (in)', key: true },
+      // Subpanel 1: UDP-Glc & UDP-GlcA
+      { x: 86,  y: 462, w: 62,  label: 'Glc-6-P' },
+      { x: 174, y: 462, w: 62,  label: 'Glc-1-P' },
+      { x: 264, y: 462, w: 72,  label: 'UDP-Glc', key: true },
+      { x: 350, y: 462, w: 74,  label: 'UDP-GlcA', key: true },
+      // Subpanel 2: Hexasaccharide assembly
+      { x: 454, y: 462, w: 54,  label: '–Glc' },
+      { x: 542, y: 462, w: 56,  label: '–Rha' },
+      { x: 644, y: 462, w: 62,  label: '–Rha₃' },
+      { x: 748, y: 462, w: 66,  label: '–(Glc)' },
+      { x: 866, y: 462, w: 92,  label: '–GlcA (RU)', key: true },
+      // Subpanel 4: dTDP-L-Rha
+      { x: 90,  y: 564, w: 62,  label: 'Glc-1-P' },
+      { x: 204, y: 564, w: 72,  label: 'dTDP-Glc' },
+      { x: 326, y: 564, w: 78,  label: 'dTDP-4K6D' },
+      { x: 446, y: 564, w: 72,  label: 'dTDP-4KR' },
+      { x: 568, y: 564, w: 90,  label: 'dTDP-L-Rha', key: true },
+    ],
+    rxns: [
+      // UDP-Glc & UDP-GlcA precursors
+      { d: 'M 120,462 L 140,462' },
+      { d: 'M 208,462 L 225,462' },
+      { d: 'M 304,462 L 310,462' },
+      // Glc-1-P branches down to dTDP-L-Rha
+      { d: 'M 174,476 L 174,488 L 90,488 L 90,548', dashed: true },
+      // UDP-Glc feeds Cps2E (initiation) & UDP-GlcA feeds Cps2I
+      { d: 'M 264,448 L 264,376 L 236,376 L 236,276', dashed: true },
+      { d: 'M 350,448 L 350,370 L 814,370 L 814,412', dashed: true },
+      // dTDP-L-Rha cascade & feed to Cps2T/Cps2F
+      { d: 'M 124,564 L 164,564' },
+      { d: 'M 244,564 L 284,564' },
+      { d: 'M 368,564 L 406,564' },
+      { d: 'M 486,564 L 519,564' },
+      { d: 'M 568,548 L 568,488 L 592,488 L 592,476', dashed: true },
+      // Inner leaflet initiation -> hexasaccharide -> Und-PP-RU (in) -> Cps2J flip
+      { d: 'M 188,312 L 220,276' },
+      { d: 'M 252,276 L 274,296' },
+      { d: 'M 280,326 L 280,382 L 454,382 L 454,446' },
+      { d: 'M 484,462 L 510,462' },
+      { d: 'M 574,462 L 609,462' },
+      { d: 'M 678,462 L 711,462' },
+      { d: 'M 784,462 L 816,462' },
+      { d: 'M 866,448 L 866,356 L 560,356 L 560,328' },
+      // Flip, polymerize, attach to PG
+      { d: 'M 560,298 L 560,168' }, // Cps2J flip
+      { d: 'M 624,152 L 690,152' }, // Cps2H polymerize
+      { d: 'M 810,152 L 908,120' }, // Cps2A attach to PG
+      // Cps2C -> Cps2D <-> Cps2B regulatory hub
+      { d: 'M 1054,288 L 1054,432', dashed: true },
+      { d: 'M 1054,486 L 1054,522', dashed: true, label: 'P-Tyr', lx: 1084, ly: 508 },
+    ],
+    halos: [],
+    nodes: [
+      // Membrane-spanning (ALL 5 span y = 220..262 with wide spacing)
+      { gene: 'cps2E',   x: 236, y: 241, shape: 'multiTM4',   zone: 'Capsule initiating transferase (WchA)', group: 'capsule', labelDy: -28 },
+      { gene: 'cps2J',   x: 560, y: 241, shape: 'seds',       zone: 'Capsule Wzx flippase (14-TM)', group: 'capsule', labelDy: 36 },
+      { gene: 'cps2H',   x: 750, y: 241, shape: 'multiTM',    zone: 'Capsule Wzy polymerase', group: 'capsule', labelDy: 36 },
+      { gene: 'cps2A',   x: 944, y: 218, shape: 'bitopicTop', zone: 'Capsule LCP ligase', group: 'capsule', labelDy: -38 },
+      { gene: 'cps2C',   x: 1054, y: 238, shape: 'bitopic',   zone: 'Capsule PCP-2B co-polymerase', group: 'capsule', labelDy: -41 },
+      // Cytoplasm — UDP-Glc / UDP-GlcA precursors
+      { gene: 'pgcA',    x: 130, y: 430, shape: 'enzyme',     zone: 'Phosphoglucomutase (Glc-6-P → Glc-1-P)', group: 'PG_synthesis' },
+      { gene: 'galU',    x: 218, y: 430, shape: 'enzyme',     zone: 'UDP-glucose pyrophosphorylase', group: 'PG_synthesis' },
+      { gene: 'cps2K',   x: 312, y: 430, shape: 'enzyme',     zone: 'UDP-glucose 6-dehydrogenase (UDP-GlcA)', group: 'capsule' },
+      // Cytoplasm — dTDP-L-Rha precursors
+      { gene: 'cps2L',   x: 146, y: 532, shape: 'enzyme',     zone: 'RfbA Glc-1-P thymidylyltransferase', group: 'capsule' },
+      { gene: 'cps2N',   x: 266, y: 532, shape: 'enzyme',     zone: 'RfbB dTDP-Glc 4,6-dehydratase', group: 'capsule' },
+      { gene: 'cps2M',   x: 386, y: 532, shape: 'enzyme',     zone: 'RfbC dTDP-4-dehydrorhamnose epimerase', group: 'capsule' },
+      { gene: 'cps2O',   x: 506, y: 532, shape: 'enzyme',     zone: 'RfbD dTDP-4-dehydrorhamnose reductase', group: 'capsule' },
+      // Cytoplasm — Hexasaccharide GTs
+      { gene: 'cps2T',   x: 498, y: 430, shape: 'enzyme',     zone: 'β1→4 rhamnosyltransferase (WchF)', group: 'capsule' },
+      { gene: 'cps2F',   x: 594, y: 430, shape: 'enzyme',     zone: 'Processive α1→3 rhamnosyltransferase', group: 'capsule' },
+      { gene: 'cps2G',   x: 696, y: 430, shape: 'enzyme',     zone: 'α1→2 branch glucosyltransferase', group: 'capsule' },
+      { gene: 'cps2I',   x: 814, y: 430, shape: 'enzyme',     zone: 'α1→6 glucuronosyltransferase', group: 'capsule' },
+      // Cytoplasm — CpsBCD Hub
+      { gene: 'cps2D',   x: 1054, y: 454, shape: 'glob',      zone: 'Capsule BY-kinase (activated by Cps2C)', group: 'capsule' },
+      { gene: 'cps2B',   x: 1054, y: 544, shape: 'glob',      zone: 'Capsule PHP tyrosine phosphatase', group: 'capsule' },
     ],
     arrows: [],
     notes: [],
@@ -658,9 +738,9 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
     <div class="map-page">
       <div class="map-hero">
         <div class="map-hero-text">
-          <div class="eyebrow"><em>Streptococcus pneumoniae</em> D39 (Serotype 2) &middot; Interactive Envelope Atlas</div>
+          <div class="eyebrow"><em>Streptococcus pneumoniae</em> D39 (Serotype 2) &middot; Cell Envelope Atlas</div>
           <h1>Pneumococcal Cell Envelope Map</h1>
-          <p class="map-lead">Four uncluttered process views sharing the same dividing-cell membrane architecture—so every integral membrane protein spans the bilayer in its true compartment. Hover any molecule for a TL;DR; click to inspect its structure and data.</p>
+          <p class="map-lead">Five process views share one dividing-cell membrane architecture so every integral membrane protein spans the bilayer in its native orientation. Hover any protein for a summary or click to inspect its AlphaFold structure and annotations.</p>
         </div>
         <div class="map-stats">
           <div class="stat"><span class="stat-n">${Object.keys(DB.genes).length}</span><span class="stat-l">Proteins</span></div>
@@ -681,8 +761,8 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
 
       <div class="stage-caption" id="stage-caption"></div>
       <div class="pw-link-bar" id="pw-link-bar" hidden>
-        <span>Inspect complete SNFG LTA/WTA &amp; serotype 2 CPS enzymatic cascades, precursor synthesis, and PG/division integration.</span>
-        <a class="btn primary-sm" href="#pathways">Open full SNFG LTA/WTA &amp; CPS Pathways &rarr;</a>
+        <span id="pw-link-text">Inspect the complete SNFG pathway, precursor synthesis, and PG/division integration.</span>
+        <a class="btn primary-sm" id="pw-link-btn" href="#pathways">Open full SNFG Pathway &rarr;</a>
       </div>
 
       <div class="map-canvas-wrap">
@@ -693,7 +773,7 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
       <div class="map-footer-grid">
         <div class="map-legend-card">
           <h3>Whole-Machinery 3D Assemblies <span class="badge clash" style="font-size:10.5px;margin-left:4px">Placed &middot; Not Docked</span></h3>
-          <p class="muted-sm">AlphaFold monomers oriented upright inside a shared 30 &Aring; membrane slab for spatial scale and topology.</p>
+          <p class="muted-sm">AlphaFold monomers oriented upright inside a shared 30 &Aring; membrane slab to compare scale and topology.</p>
           <div class="cx-chip-list">
             <a class="cx-chip" href="#assembly/divisome"><span class="cx-chip-name">Septal Divisome &rarr;</span><span class="cx-chip-meta">${ASSEMBLIES.divisome.members.length} subunits &middot; 3D bilayer slab</span></a>
             <a class="cx-chip" href="#assembly/elongasome"><span class="cx-chip-name">Elongasome &amp; aPBPs &rarr;</span><span class="cx-chip-meta">${ASSEMBLIES.elongasome.members.length} subunits &middot; 3D bilayer slab</span></a>
@@ -703,7 +783,7 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
         </div>
         <div class="map-legend-card">
           <h3>Validated AF3-Docked Subcomplexes (ipTM &gt; 0.4)</h3>
-          <p class="muted-sm">Dashed halos on the Divisome and Elongasome maps link to computationally predicted atomic interfaces.</p>
+          <p class="muted-sm">Dashed halos on the Divisome and Elongasome views link to predicted atomic interfaces and contact tables.</p>
           <div class="cx-chip-list">
             ${Object.values(DB.complexes).map((c) => `
               <a class="cx-chip" href="#complex/${encodeURIComponent(c.id)}">
@@ -720,6 +800,8 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
   const tooltip = container.querySelector('#map-tooltip');
   const captionEl = container.querySelector('#stage-caption');
   const pwLinkBar = container.querySelector('#pw-link-bar');
+  const pwLinkBtn = container.querySelector('#pw-link-btn');
+  const pwLinkText = container.querySelector('#pw-link-text');
   const stageBar = container.querySelector('#stage-bar');
   const wrap = container.querySelector('.map-canvas-wrap');
 
@@ -753,7 +835,19 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
     LAST_PROCESS = pv.id;
     svg.innerHTML = '';
     captionEl.textContent = pv.caption;
-    if (pwLinkBar) pwLinkBar.hidden = pv.id !== 'polymers';
+    if (pwLinkBar) {
+      const showPw = pv.id === 'teichoic' || pv.id === 'capsule';
+      pwLinkBar.hidden = !showPw;
+      if (pv.id === 'teichoic') {
+        pwLinkText.textContent = 'Inspect the full SNFG teichoic acid (LTA/WTA) pathway, repeat-unit glycan structure, and PG/division links.';
+        pwLinkBtn.href = '#pathways/ta';
+        pwLinkBtn.innerHTML = 'Open full SNFG LTA/WTA Pathway &rarr;';
+      } else if (pv.id === 'capsule') {
+        pwLinkText.textContent = 'Inspect the full SNFG serotype 2 capsule (cps2) pathway, hexasaccharide linkages, and midcell divisome coupling.';
+        pwLinkBtn.href = '#pathways/cps';
+        pwLinkBtn.innerHTML = 'Open full SNFG CPS Pathway &rarr;';
+      }
+    }
 
     // Optional cell-cycle stage filter bar (Divisome view)
     if (pv.stages && pv.stages.length) {
@@ -797,14 +891,13 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
     // ---- SHARED MEMBRANE & ENVELOPE ANATOMY ----
     const bg = el('g', { class: 'map-anatomy' }, svg);
 
-    // Optional capsule halo on the right half of View 4
-    if (pv.id === 'polymers') {
+    // Capsule halo across top of View 5 (Serotype 2 Capsule)
+    if (pv.id === 'capsule') {
       el('path', {
-        d: 'M 685,68 Q 925,14 1166,68 L 1166,76 L 685,76 Z',
+        d: 'M 14,68 Q 590,10 1166,68 L 1166,76 L 14,76 Z',
         fill: '#f1dff1', opacity: 0.72,
       }, bg);
-      el('text', { x: 925, y: 38, 'text-anchor': 'middle', class: 'layer-tag', fill: '#7b4579' }, bg).textContent = 'SEROTYPE 2 CAPSULAR POLYSACCHARIDE LAYER';
-      el('line', { x1: 660, y1: 68, x2: 660, y2: 552, stroke: '#ddd6c7', 'stroke-width': 1.2, 'stroke-dasharray': '5,5' }, bg);
+      el('text', { x: 590, y: 34, 'text-anchor': 'middle', class: 'layer-tag', fill: '#7b4579' }, bg).textContent = 'SEROTYPE 2 CAPSULAR POLYSACCHARIDE LAYER';
     }
 
     el('text', { x: 18, y: 22, class: 'layer-tag' }, bg).textContent = 'EXTRACELLULAR SURFACE';
@@ -817,14 +910,15 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
     el('path', { d: pgPath, fill: 'url(#pgMesh)' }, bg);
     el('text', { x: 18, y: 88, class: 'layer-tag' }, bg).textContent = 'PEPTIDOGLYCAN (PG) CELL WALL';
 
-    // Subtle WTA chains above PG
-    for (let x = 70; x < 1140; x += 110) {
-      if (pv.id === 'polymers' && x > 650) continue;
-      el('path', { d: `M${x},68 q-5,-10 0,-20 q5,-10 0,-20`, fill: 'none', stroke: '#cbb282', 'stroke-width': 1.4, opacity: 0.6 }, bg);
-      el('circle', { cx: x, cy: 28, r: 2.5, fill: '#cbb282', opacity: 0.7 }, bg);
+    // Subtle WTA chains above PG (skipped on dedicated Capsule view)
+    if (pv.id !== 'capsule') {
+      for (let x = 70; x < 1140; x += 110) {
+        el('path', { d: `M${x},68 q-5,-10 0,-20 q5,-10 0,-20`, fill: 'none', stroke: '#cbb282', 'stroke-width': 1.4, opacity: 0.6 }, bg);
+        el('circle', { cx: x, cy: 28, r: 2.5, fill: '#cbb282', opacity: 0.7 }, bg);
+      }
     }
 
-    // Nascent PG glycan strand schematic on Precursors view (shows where flipped Lipid II goes)
+    // Nascent PG glycan strand schematic on Precursors view
     if (pv.id === 'precursors') {
       const pgG = el('g', { class: 'nascent-pg' }, bg);
       const startX = 486;
@@ -841,7 +935,6 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
           el('line', { x1: sx + 16, y1: 106, x2: sx + 26, y2: 106, stroke: '#6c5a3f', 'stroke-width': 1.6 }, pgG);
         }
         if (isMur) {
-          // Tiny pentapeptide stem hanging off MurNAc
           el('line', { x1: sx + 8, y1: 114, x2: sx + 8, y2: 126, stroke: '#8c4119', 'stroke-width': 1.4 }, pgG);
           el('circle', { cx: sx + 8, cy: 127, r: 2.3, fill: '#c4642d' }, pgG);
         }
@@ -876,7 +969,7 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
       el('text', { x: z.x, y: 56, 'text-anchor': 'middle', class: z.cls }, bg).textContent = z.text;
     }
 
-    // Optional functional sub-panels (cohesive grouping cards)
+    // Functional sub-panels (cohesive grouping cards)
     for (const sp of (pv.subpanels || [])) {
       el('rect', { x: sp.x, y: sp.y, width: sp.w, height: sp.h, rx: 10, class: 'group-box' }, bg);
       if (sp.title) {
@@ -884,12 +977,12 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
       }
     }
 
-    // Optional subtle recruitment / tether lines
+    // Subtle recruitment / tether lines
     for (const [x1, y1, x2, y2] of (pv.tethers || [])) {
       el('line', { x1, y1, x2, y2, class: 'tether-line' }, bg);
     }
 
-    // Metabolic substrate -> product reaction paths (Precursors view)
+    // Metabolic substrate -> product reaction paths
     for (const r of (pv.rxns || [])) {
       el('path', {
         d: r.d,
@@ -901,12 +994,12 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
       }
     }
 
-    // Standard regulatory/pathway arrows
+    // Regulatory arrows
     for (const [x1, y1, x2, y2] of (pv.arrows || [])) {
       el('line', { x1, y1, x2, y2, stroke: '#7f8a99', 'stroke-width': 1.6, 'marker-end': 'url(#arrow)', opacity: 0.88 }, bg);
     }
 
-    // Chemical intermediates / PG precursors (distinct warm metabolite badges)
+    // Chemical intermediates / precursors
     const metabLayer = el('g', { class: 'map-metabolites' }, svg);
     for (const m of (pv.metabolites || [])) {
       const w = m.w || Math.max(58, m.label.length * 7.2 + 16);
@@ -962,12 +1055,13 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
       const geneObj = byGene.get(spec.gene.toLowerCase());
       if (!geneObj) continue;
       const col = GROUP_COLORS[spec.group] || GROUP_COLORS.divisome;
+      const protName = formatProteinName(geneObj.gene);
 
       const g = el('g', {
         class: 'mol-node',
         transform: `translate(${spec.x},${spec.y})`,
         'data-gene': geneObj.gene,
-        tabindex: '0', role: 'button', 'aria-label': `${geneObj.gene} (${geneObj.locus})`,
+        tabindex: '0', role: 'button', 'aria-label': `${protName} (${geneObj.locus})`,
       }, nodeLayer);
 
       el('circle', { cx: 0, cy: 0, r: 26, class: 'mol-glow', fill: col.fill }, g);
@@ -976,7 +1070,7 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
         x: 0, y: spec.labelDy != null ? spec.labelDy : labelOffsetY(spec.shape),
         'text-anchor': 'middle',
         class: spec.shape === 'enzyme' ? 'mol-label inside' : 'mol-label',
-      }, g).textContent = geneObj.gene;
+      }, g).textContent = protName;
 
       const topoStr = [
         geneObj.topology?.call,
@@ -985,7 +1079,7 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
       ].filter(Boolean).join(' · ');
 
       g.addEventListener('mouseenter', (ev) => showTooltip(ev, {
-        title: geneObj.gene,
+        title: protName,
         locus: geneObj.locus,
         sub: `${spec.zone} · ${topoStr}`,
         body: (geneObj.tldr || geneObj.protein_name || '').replace(/\*/g, '').slice(0, 165),

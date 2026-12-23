@@ -413,7 +413,7 @@ body.locked .search-wrap { visibility: hidden; }
 }
 .process-bar {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 8px;
 }
 .process-tab {
@@ -652,7 +652,7 @@ body.locked .search-wrap { visibility: hidden; }
 }
 .map-tooltip[hidden] { display: none; }
 .tt-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
-.tt-head strong { font-size: 13.5px; color: #fff; font-style: italic; }
+.tt-head strong { font-size: 13.5px; color: #fff; font-style: normal; }
 .tt-locus { font-family: var(--mono); font-size: 11px; color: #9fc5ea; }
 .tt-sub { color: #f5c97a; font-size: 11px; margin-bottom: 5px; }
 .tt-body { color: #d5dce4; font-size: 11.5px; margin-bottom: 5px; }
@@ -1434,7 +1434,7 @@ a.cmem:hover { border-color: var(--accent); color: var(--accent); text-decoratio
 .pw-gene-chip { font: inherit; cursor: pointer; padding: 1px 7px; vertical-align: baseline; }
 .pw-enzyme { cursor: pointer; transition: filter 0.12s; }
 .pw-enzyme:hover, .pw-enzyme:focus { filter: brightness(0.95); outline: none; }
-.pw-enz-name { font: 700 10.5px var(--sans); font-style: italic; }
+.pw-enz-name { font: 700 10.5px var(--sans); font-style: normal; }
 .pw-enz-sub { font: 600 8.5px var(--sans); opacity: 0.88; }
 .pw-layer-tag { font: 700 9.5px var(--sans); letter-spacing: 0.1em; fill: #96876c; }
 .pw-cyto-tag { fill: #69788b; }
