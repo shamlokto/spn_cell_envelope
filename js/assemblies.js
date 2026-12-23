@@ -12,6 +12,12 @@ const SEG_COL = {
   cytoplasmic: '#5b8ff9', tm: '#f0a83c', extracytoplasmic: '#4eb884', signal: '#c574d1',
 };
 const DIM = '#3a4150';
+const PROT_MAP = { pbp1a: 'PBP1a', pbp1b: 'PBP1b', pbp2a: 'PBP2a', pbp2b: 'PBP2b', pbp2x: 'PBP2x', aatb_ta: 'AatB' };
+const fmtProt = (g) => {
+  if (!g) return '';
+  const low = String(g).toLowerCase();
+  return PROT_MAP[low] || (g.charAt(0).toUpperCase() + g.slice(1));
+};
 
 export const ASSEMBLIES = {
   divisome: {
@@ -263,7 +269,7 @@ export async function renderAssemblyPage(main, DB, id, { setViewer, clearViewer,
             ${validMembers.map((m, idx) => `
               <a class="cxmem" href="#${encodeURIComponent(m.geneObj.gene)}" data-idx="${idx}">
                 <i class="sw" style="background:${m.color}"></i>
-                <span class="cxg">${esc(m.geneObj.gene)}</span>
+                <span class="cxg">${esc(fmtProt(m.geneObj.gene))}</span>
                 <span class="cxl">${esc(m.geneObj.locus)} &middot; ${m.geneObj.aa} aa${m.geneObj.topology?.n_tm ? ` &middot; ${m.geneObj.topology.n_tm} TM` : ''}</span>
                 <span class="cxp">${esc(m.role)}</span>
               </a>`).join('')}
@@ -366,7 +372,7 @@ export async function renderAssemblyPage(main, DB, id, { setViewer, clearViewer,
 
       if (state.labels && lit) {
         const labelY = m.y >= 0 ? (m.y + 38) : (m.y - 24);
-        viewer.addLabel(m.geneObj.gene, {
+        viewer.addLabel(fmtProt(m.geneObj.gene), {
           position: { x: m.x, y: labelY, z: m.z },
           backgroundColor: state.mode === 'topology' ? '#242b38' : m.color,
           fontColor: '#ffffff',

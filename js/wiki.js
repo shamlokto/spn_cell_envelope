@@ -468,7 +468,7 @@ function showComplex(id) {
       <span class="cxg">${esc(d.gene)}</span>
       <span class="cxl">${esc(d.locus)} &middot; ${g.aa} aa${
         d.modelled_aa ? ` <span class="mdl" title="modeled from the ${d.modelled_aa}-aa UniProt form">(modeled as ${d.modelled_aa})</span>` : ''}</span>
-      ${g.ecoli && g.ecoli.name ? `<span class="cxe">E. coli: ${esc(g.ecoli.name)}</span>` : ''}
+      ${g.ecoli && g.ecoli.name ? `<span class="cxe"><em>E. coli</em>: ${esc(g.ecoli.name)}</span>` : ''}
       <span class="cxp">${esc(d.placement)}</span>
     </a>`;
   }).join('') + (c.members_absent || []).map((n) =>
