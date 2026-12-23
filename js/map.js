@@ -287,66 +287,140 @@ const PROCESS_VIEWS = [
     id: 'polymers',
     title: '4. Teichoic Acids & Serotype 2 Capsule',
     septumDip: false,
-    caption: 'Secondary cell-wall polymers sharing the Und-P carrier: phosphocholine-decorated WTA/LTA initiation, polymerization, glycolipid anchoring (Spr1655, TarPQ, LafA/CpoA, TacF, TacL, LytR/Psr), D-alanylation (DltABCD), and D39 serotype 2 capsule (cps2) assembly.',
+    caption: 'Secondary cell-wall polymers sharing the Und-P carrier with explicit intermediates: choline/ribitol-P activation, TA repeat-unit assembly & flipping (Spr1655, TarPQ, TacF), LTA/WTA attachment (LafA/CpoA, TacL, LytR/Psr), D-alanylation (DltABCD), and serotype 2 capsule (cps2) hexasaccharide assembly.',
     zones: [
       { x: 325, text: 'TEICHOIC ACID (WTA / LTA), CHOLINE & D-ALANYLATION', cls: 'zone-h elong' },
       { x: 915, text: 'SEROTYPE 2 CAPSULE (D39 cps2)', cls: 'zone-h pbp' },
     ],
+    subpanels: [
+      { x: 32,  y: 392, w: 428, h: 86, title: 'CHOLINE ACTIVATION & TA DECORATION (Lic)' },
+      { x: 472, y: 392, w: 176, h: 86, title: 'D-ALANYLATION (Dlt)' },
+      { x: 32,  y: 492, w: 322, h: 86, title: 'CDP-RIBITOL SYNTHESIS (Tar)' },
+      { x: 676, y: 392, w: 478, h: 86, title: 'CPS2 HEXASACCHARIDE REPEAT-UNIT ASSEMBLY' },
+      { x: 926, y: 492, w: 228, h: 86, title: 'CpsBCD TYROSINE-KINASE HUB' },
+    ],
+    metabolites: [
+      // Left — Extracellular / PG Wall (TA)
+      { x: 114, y: 162, w: 66,  label: 'Cho (out)' },
+      { x: 328, y: 148, w: 112, label: 'Und-PP–(RU)ₙ', key: true },
+      { x: 386, y: 102, w: 86,  label: 'LTA (mem.)', key: true },
+      { x: 478, y: 102, w: 78,  label: 'WTA–PG', key: true },
+      // Left — Inner Leaflet (TA & Glycolipid anchor)
+      { x: 110, y: 312, w: 60,  label: 'Cho (in)' },
+      { x: 174, y: 312, w: 52,  label: 'Und-P', key: true },
+      { x: 248, y: 312, w: 82,  label: 'Und-PP–RU', key: true },
+      { x: 342, y: 312, w: 94,  label: 'Und-PP–(RU)ₙ' },
+      { x: 374, y: 364, w: 44,  label: 'DAG' },
+      { x: 468, y: 364, w: 68,  label: 'Glc-DAG', key: true },
+      { x: 562, y: 364, w: 80,  label: 'Gal-Glc-DAG' },
+      // Left — Cytoplasmic Subpanels (Lic, Dlt, Tar)
+      { x: 74,  y: 460, w: 46,  label: 'Cho' },
+      { x: 168, y: 460, w: 58,  label: 'P-Cho' },
+      { x: 274, y: 460, w: 74,  label: 'CDP-Cho', key: true },
+      { x: 408, y: 460, w: 80,  label: 'PCho–RU' },
+      { x: 508, y: 460, w: 52,  label: 'D-Ala' },
+      { x: 600, y: 460, w: 82,  label: 'D-Ala–DltC', key: true },
+      { x: 72,  y: 560, w: 58,  label: 'Ru-5-P' },
+      { x: 184, y: 560, w: 74,  label: 'Rib-ol-5-P' },
+      { x: 300, y: 560, w: 84,  label: 'CDP-Rib-ol', key: true },
+      // Right — Extracellular / PG Wall (Capsule)
+      { x: 824, y: 152, w: 102, label: 'Und-PP–RU', key: true },
+      { x: 954, y: 152, w: 96,  label: 'Und-PP–CPS', key: true },
+      { x: 1086, y: 104, w: 84, label: 'CPS2–PG', key: true },
+      // Right — Inner Leaflet (Capsule)
+      { x: 738, y: 312, w: 92,  label: 'Und-PP–Glc', key: true },
+      { x: 824, y: 312, w: 92,  label: 'Und-PP–RU', key: true },
+      // Right — Cytoplasmic Subpanel (CPS2 Hexasaccharide)
+      { x: 708, y: 460, w: 50,  label: '–Glc' },
+      { x: 792, y: 460, w: 52,  label: '–Rha' },
+      { x: 890, y: 460, w: 58,  label: '–Rha₃' },
+      { x: 988, y: 460, w: 58,  label: '–(Glc)' },
+      { x: 1098, y: 460, w: 86, label: '–GlcA (RU)', key: true },
+    ],
+    rxns: [
+      // Choline uptake: Cho (out) -> LicB -> Cho (in) -> Lic subpanel
+      { d: 'M 114,176 L 114,296' },
+      { d: 'M 110,326 L 110,384 L 74,384 L 74,444' },
+      // Lic pathway: Cho -> P-Cho -> CDP-Cho -> PCho-RU (decorates Und-PP-RU)
+      { d: 'M 100,460 L 136,460' },
+      { d: 'M 200,460 L 234,460' },
+      { d: 'M 314,460 L 364,460' },
+      { d: 'M 408,446 L 408,384 L 254,384 L 254,328', dashed: true },
+      // Tar pathway: Ru-5-P -> Rib-ol-5-P -> CDP-Rib-ol (feeds Und-PP-RU)
+      { d: 'M 104,560 L 144,560' },
+      { d: 'M 224,560 L 254,560' },
+      { d: 'M 344,560 L 366,560 L 366,484 L 238,484 L 238,328', dashed: true },
+      // TA initiation, polymerization, flipping & LTA/WTA attachment
+      { d: 'M 168,298 L 168,274' },
+      { d: 'M 202,312 L 205,312' },
+      { d: 'M 290,312 L 294,312' },
+      { d: 'M 328,298 L 328,164' }, // TacF flip
+      { d: 'M 358,136 L 376,118' }, // -> LTA
+      { d: 'M 382,148 L 448,118' }, // -> WTA-PG
+      // Glycolipid LTA anchor: DAG -> Glc-DAG (feeds TacL) -> Gal-Glc-DAG
+      { d: 'M 398,364 L 430,364' },
+      { d: 'M 504,364 L 519,364' },
+      { d: 'M 468,350 L 468,294 L 386,294 L 386,276', dashed: true },
+      // D-Alanylation: D-Ala -> D-Ala-DltC -> DltB/D -> WTA/LTA (routes cleanly right of cpoA)
+      { d: 'M 536,460 L 556,460' },
+      { d: 'M 616,446 L 616,292 L 560,292 L 560,276', dashed: true },
+      { d: 'M 588,194 Q 564,124 522,106', dashed: true, label: '+ D-Ala', lx: 572, ly: 136 },
+      // CPS2 initiation & hexasaccharide assembly
+      { d: 'M 738,266 L 738,296' },
+      { d: 'M 738,326 L 738,384 L 708,384 L 708,444' },
+      { d: 'M 736,460 L 762,460' },
+      { d: 'M 820,460 L 858,460' },
+      { d: 'M 922,460 L 956,460' },
+      { d: 'M 1020,460 L 1052,460' },
+      // Completed hexasaccharide RU -> Und-PP-RU -> Cps2J flip -> Cps2H polymerize -> Cps2A attach to PG
+      { d: 'M 1098,446 L 1098,376 L 824,376 L 824,328' },
+      { d: 'M 824,298 L 824,168' }, // Cps2J flip
+      { d: 'M 878,152 L 903,152' }, // Cps2H polymerize
+      { d: 'M 1004,152 L 1062,120' }, // Cps2A attach to PG
+      // CpsBCD regulatory hub: Cps2C <-> Cps2D <-> Cps2B (routes cleanly around right edge, zero crossings)
+      { d: 'M 996,286 L 996,304 L 1160,304 L 1160,536 L 1126,536', dashed: true },
+      { d: 'M 1068,536 L 1018,536', dashed: true, label: 'P-Tyr', lx: 1044, ly: 526 },
+    ],
     halos: [],
     nodes: [
       // Membrane-spanning — Left: Teichoic acid & Dlt (ALL 10 physically span y = 220..262!)
-      { gene: 'licB',    x: 76,  y: 241, shape: 'multiTM',    zone: 'Choline uptake permease', group: 'teichoic_acid' },
-      { gene: 'spr1655', x: 140, y: 248, shape: 'bitopicBot', zone: 'Initiating AATGal-1-P transferase', group: 'teichoic_acid' },
-      { gene: 'tarP',    x: 206, y: 241, shape: 'multiTM',    zone: 'TA repeating-unit polymerase (12-TM)', group: 'teichoic_acid' },
-      { gene: 'tarQ',    x: 260, y: 218, shape: 'bitopicTop', zone: 'TA polymerase partner (2-TM)', group: 'teichoic_acid' },
-      { gene: 'tacF',    x: 318, y: 241, shape: 'seds',       zone: 'Teichoic acid flippase (14-TM)', group: 'teichoic_acid' },
-      { gene: 'tacL',    x: 382, y: 241, shape: 'multiTM',    zone: 'LTA glycolipid ligase', group: 'teichoic_acid' },
-      { gene: 'lytR',    x: 438, y: 218, shape: 'bitopicTop', zone: 'Primary LCP WTA/CPS ligase', group: 'teichoic_acid' },
-      { gene: 'psr',     x: 492, y: 218, shape: 'bitopicTop', zone: 'Redundant LCP wall ligase', group: 'teichoic_acid' },
-      { gene: 'dltB',    x: 550, y: 241, shape: 'multiTM',    zone: 'Teichoic acid D-alanylation (MBOAT)', group: 'PG_modification' },
-      { gene: 'dltD',    x: 608, y: 218, shape: 'bitopicTop', zone: 'Extracytoplasmic D-alanyltransferase', group: 'PG_modification' },
+      { gene: 'licB',    x: 114, y: 241, shape: 'multiTM',    zone: 'Choline uptake permease', group: 'teichoic_acid', labelDy: -30 },
+      { gene: 'spr1655', x: 168, y: 248, shape: 'bitopicBot', zone: 'Initiating AATGal-1-P transferase', group: 'teichoic_acid', labelDy: -34 },
+      { gene: 'tarP',    x: 222, y: 241, shape: 'multiTM',    zone: 'TA repeating-unit polymerase (12-TM)', group: 'teichoic_acid', labelDy: -30 },
+      { gene: 'tarQ',    x: 274, y: 218, shape: 'bitopicTop', zone: 'TA polymerase partner (2-TM)', group: 'teichoic_acid', labelDy: -38 },
+      { gene: 'tacF',    x: 328, y: 241, shape: 'seds',       zone: 'Teichoic acid flippase (14-TM)', group: 'teichoic_acid', labelDy: 36 },
+      { gene: 'tacL',    x: 386, y: 241, shape: 'multiTM',    zone: 'LTA glycolipid ligase', group: 'teichoic_acid', labelDy: 36 },
+      { gene: 'lytR',    x: 444, y: 218, shape: 'bitopicTop', zone: 'Primary LCP WTA/CPS ligase', group: 'teichoic_acid', labelDy: -38 },
+      { gene: 'psr',     x: 498, y: 218, shape: 'bitopicTop', zone: 'Redundant LCP wall ligase', group: 'teichoic_acid', labelDy: -38 },
+      { gene: 'dltB',    x: 560, y: 241, shape: 'multiTM',    zone: 'Teichoic acid D-alanylation (MBOAT)', group: 'PG_modification', labelDy: 36 },
+      { gene: 'dltD',    x: 616, y: 218, shape: 'bitopicTop', zone: 'Extracytoplasmic D-alanyltransferase', group: 'PG_modification', labelDy: -38 },
       // Membrane-spanning — Right: Serotype 2 Capsule cps2 (ALL 5 physically span y = 220..262!)
-      { gene: 'cps2E',   x: 738, y: 241, shape: 'multiTM4',   zone: 'Capsule initiating transferase (WchA)', group: 'capsule' },
-      { gene: 'cps2J',   x: 824, y: 241, shape: 'seds',       zone: 'Capsule Wzx flippase (14-TM)', group: 'capsule' },
-      { gene: 'cps2H',   x: 910, y: 241, shape: 'multiTM',    zone: 'Capsule Wzy polymerase', group: 'capsule' },
-      { gene: 'cps2C',   x: 996, y: 238, shape: 'bitopic',    zone: 'Capsule PCP-2B co-polymerase', group: 'capsule' },
-      { gene: 'cps2A',   x: 1086, y: 218, shape: 'bitopicTop', zone: 'Capsule LCP ligase', group: 'capsule' },
+      { gene: 'cps2E',   x: 738, y: 241, shape: 'multiTM4',   zone: 'Capsule initiating transferase (WchA)', group: 'capsule', labelDy: -28 },
+      { gene: 'cps2J',   x: 824, y: 241, shape: 'seds',       zone: 'Capsule Wzx flippase (14-TM)', group: 'capsule', labelDy: 36 },
+      { gene: 'cps2H',   x: 910, y: 241, shape: 'multiTM',    zone: 'Capsule Wzy polymerase', group: 'capsule', labelDy: 36 },
+      { gene: 'cps2C',   x: 996, y: 238, shape: 'bitopic',    zone: 'Capsule PCP-2B co-polymerase', group: 'capsule', labelDy: -41 },
+      { gene: 'cps2A',   x: 1086, y: 218, shape: 'bitopicTop', zone: 'Capsule LCP ligase', group: 'capsule', labelDy: -38 },
       // Cytoplasm — Left: LTA glycolipid anchors, Choline, Ribitol-P & DltA/C
-      { gene: 'lafA',    x: 326, y: 336, shape: 'enzyme',     zone: 'Glc-DAG synthase (LTA anchor)', group: 'teichoic_acid' },
-      { gene: 'cpoA',    x: 414, y: 336, shape: 'enzyme',     zone: 'Gal-Glc-DAG synthase', group: 'teichoic_acid' },
-      { gene: 'licA',    x: 96,  y: 412, shape: 'enzyme',     zone: 'Choline kinase', group: 'teichoic_acid' },
-      { gene: 'licC',    x: 186, y: 412, shape: 'enzyme',     zone: 'CDP-choline cytidylyltransferase', group: 'teichoic_acid' },
-      { gene: 'licD1',   x: 276, y: 412, shape: 'enzyme',     zone: 'TA phosphocholine transferase 1', group: 'teichoic_acid' },
-      { gene: 'licD2',   x: 366, y: 412, shape: 'enzyme',     zone: 'TA phosphocholine transferase 2', group: 'teichoic_acid' },
-      { gene: 'tarJ',    x: 142, y: 492, shape: 'enzyme',     zone: 'Ribulose-5-P reductase', group: 'teichoic_acid' },
-      { gene: 'tarI',    x: 236, y: 492, shape: 'enzyme',     zone: 'CDP-ribitol cytidylyltransferase', group: 'teichoic_acid' },
-      { gene: 'dltA',    x: 514, y: 412, shape: 'glob',       zone: 'D-Ala adenylation ligase', group: 'PG_modification' },
-      { gene: 'dltC',    x: 590, y: 412, shape: 'globSm',     zone: 'D-alanyl carrier protein', group: 'PG_modification' },
+      { gene: 'lafA',    x: 416, y: 332, shape: 'enzyme',     zone: 'Glc-DAG synthase (LTA anchor)', group: 'teichoic_acid' },
+      { gene: 'cpoA',    x: 514, y: 332, shape: 'enzyme',     zone: 'Gal-Glc-DAG synthase', group: 'teichoic_acid' },
+      { gene: 'licA',    x: 114, y: 428, shape: 'enzyme',     zone: 'Choline kinase', group: 'teichoic_acid' },
+      { gene: 'licC',    x: 218, y: 428, shape: 'enzyme',     zone: 'CDP-choline cytidylyltransferase', group: 'teichoic_acid' },
+      { gene: 'licD1',   x: 334, y: 428, shape: 'enzyme',     zone: 'TA phosphocholine transferase 1', group: 'teichoic_acid' },
+      { gene: 'licD2',   x: 396, y: 428, shape: 'enzyme',     zone: 'TA phosphocholine transferase 2', group: 'teichoic_acid' },
+      { gene: 'tarJ',    x: 124, y: 528, shape: 'enzyme',     zone: 'Ribulose-5-P reductase', group: 'teichoic_acid' },
+      { gene: 'tarI',    x: 240, y: 528, shape: 'enzyme',     zone: 'CDP-ribitol cytidylyltransferase', group: 'teichoic_acid' },
+      { gene: 'dltA',    x: 524, y: 428, shape: 'enzyme',     zone: 'D-Ala adenylation ligase', group: 'PG_modification' },
+      { gene: 'dltC',    x: 590, y: 428, shape: 'enzyme',     zone: 'D-alanyl carrier protein', group: 'PG_modification' },
       // Cytoplasm — Right: Capsule hexasaccharide glycosyltransferases & CpsBCD hub
-      { gene: 'cps2T',   x: 738, y: 344, shape: 'enzyme',     zone: 'β1→4 rhamnosyltransferase (WchF)', group: 'capsule' },
-      { gene: 'cps2F',   x: 822, y: 344, shape: 'enzyme',     zone: 'Bifunctional α1→3 rhamnosyltransferase', group: 'capsule' },
-      { gene: 'cps2G',   x: 822, y: 412, shape: 'enzyme',     zone: 'α1→2 branch glucosyltransferase', group: 'capsule' },
-      { gene: 'cps2I',   x: 906, y: 412, shape: 'enzyme',     zone: 'α1→6 glucuronosyltransferase', group: 'capsule' },
-      { gene: 'cps2D',   x: 996, y: 348, shape: 'glob',       zone: 'Capsule BY-kinase (activated by Cps2C)', group: 'capsule' },
-      { gene: 'cps2B',   x: 1086, y: 348, shape: 'glob',      zone: 'Capsule PHP tyrosine phosphatase', group: 'capsule' },
+      { gene: 'cps2T',   x: 748, y: 428, shape: 'enzyme',     zone: 'β1→4 rhamnosyltransferase (WchF)', group: 'capsule' },
+      { gene: 'cps2F',   x: 842, y: 428, shape: 'enzyme',     zone: 'Bifunctional α1→3 rhamnosyltransferase', group: 'capsule' },
+      { gene: 'cps2G',   x: 940, y: 428, shape: 'enzyme',     zone: 'α1→2 branch glucosyltransferase', group: 'capsule' },
+      { gene: 'cps2I',   x: 1038, y: 428, shape: 'enzyme',    zone: 'α1→6 glucuronosyltransferase', group: 'capsule' },
+      { gene: 'cps2D',   x: 996, y: 536, shape: 'glob',       zone: 'Capsule BY-kinase (activated by Cps2C)', group: 'capsule' },
+      { gene: 'cps2B',   x: 1094, y: 536, shape: 'glob',      zone: 'Capsule PHP tyrosine phosphatase', group: 'capsule' },
     ],
-    arrows: [
-      [80, 286, 92, 394], // licB -> licA
-      [126, 412, 154, 412], [216, 412, 244, 412], [306, 412, 334, 412], // licA -> licC -> licD1 -> licD2
-      [172, 492, 204, 492], // tarJ -> tarI
-      [356, 336, 382, 336], [342, 320, 370, 286], // lafA -> cpoA & lafA -> tacL
-      [532, 412, 572, 412], [574, 396, 554, 286], // dltA -> dltC -> dltB
-      [738, 286, 738, 326], [768, 344, 790, 344], [822, 360, 822, 394], [852, 412, 874, 412], // cps2E -> T -> F -> G -> I
-      [892, 396, 834, 286], [852, 241, 884, 241], // repeat unit -> cps2J -> cps2H
-      [996, 286, 996, 328], [1066, 348, 1016, 348], // cps2C -> cps2D <- cps2B
-    ],
-    notes: [
-      { x: 230, y: 452, text: 'CHOLINE ACTIVATION & TA DECORATION (Lic)' },
-      { x: 189, y: 532, text: 'CDP-RIBITOL SYNTHESIS (Tar)' },
-      { x: 552, y: 456, text: 'D-ALANYLATION (Dlt)' },
-      { x: 822, y: 456, text: 'CPS2 HEXASACCHARIDE ASSEMBLY' },
-      { x: 1041, y: 404, text: 'CpsBCD TYROSINE-KINASE HUB' },
-    ],
+    arrows: [],
+    notes: [],
   },
 ];
 
