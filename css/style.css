@@ -537,26 +537,78 @@ body.locked .search-wrap { visibility: hidden; }
 
 /* SVG Typography & interactive states */
 .layer-tag {
-  font: 700 9.5px var(--sans);
-  letter-spacing: 0.1em;
-  fill: #96876c;
-}
-.layer-tag.mem-tag { fill: #9c722a; }
-.zone-h {
   font: 700 10.5px var(--sans);
+  letter-spacing: 0.1em;
+  fill: #8d7d61;
+}
+.layer-tag.mem-tag { fill: #946920; }
+.zone-h {
+  font: 700 12px var(--sans);
   letter-spacing: 0.08em;
 }
 .zone-h.elong { fill: #1c5e4a; }
 .zone-h.div   { fill: #1d4970; }
 .zone-h.pbp   { fill: #8c4119; }
 .subpanel-tag {
-  font: 700 9px var(--sans);
-  letter-spacing: 0.07em;
-  fill: #706680;
+  font: 700 10.5px var(--sans);
+  letter-spacing: 0.06em;
+  fill: #5f5770;
 }
 .halo-label {
-  font: 600 9.5px var(--sans);
+  font: 700 11px var(--sans);
   letter-spacing: 0.02em;
+}
+
+.group-box {
+  fill: rgba(255, 255, 255, 0.52);
+  stroke: #cbd5e1;
+  stroke-width: 1.2;
+  stroke-dasharray: 4, 3;
+}
+.tether-line {
+  fill: none;
+  stroke: #7f9bb8;
+  stroke-width: 1.4;
+  stroke-dasharray: 4, 3;
+  opacity: 0.72;
+}
+.rxn-path {
+  fill: none;
+  stroke: #8c6223;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.rxn-path.dashed {
+  stroke-dasharray: 5, 3.5;
+  stroke: #7a6340;
+  stroke-width: 1.5;
+}
+.rxn-label {
+  font: 700 10px var(--sans);
+  fill: #7a5218;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+.metab-pill {
+  fill: #fffaf0;
+  stroke: #cfa04c;
+  stroke-width: 1.4;
+}
+.metab-pill.key {
+  fill: #fef0cb;
+  stroke: #b87318;
+  stroke-width: 1.8;
+}
+.metab-label {
+  font: 700 11px var(--sans);
+  fill: #54350c;
+}
+.metab-sub {
+  font: 600 9.5px var(--sans);
+  fill: #855a20;
 }
 
 .cx-halo { cursor: pointer; transition: opacity 0.2s; }
@@ -566,22 +618,22 @@ body.locked .search-wrap { visibility: hidden; }
 .mol-node { cursor: pointer; transition: opacity 0.2s; }
 .mol-node .mol-glow { opacity: 0; transition: opacity 0.15s; }
 .mol-node:hover .mol-glow,
-.mol-node:focus .mol-glow { opacity: 0.16; }
-.mol-node.lit-stage .mol-glow { opacity: 0.12; }
+.mol-node:focus .mol-glow { opacity: 0.18; }
+.mol-node.lit-stage .mol-glow { opacity: 0.14; }
 .mol-node.dim { opacity: 0.18; }
 .mol-node:focus { outline: none; }
 
 .mol-label {
-  font: 600 10.5px var(--sans);
+  font: 700 12.5px var(--sans);
   fill: var(--text);
   paint-order: stroke;
-  stroke: rgba(255, 255, 255, 0.9);
-  stroke-width: 3px;
+  stroke: rgba(255, 255, 255, 0.94);
+  stroke-width: 3.5px;
   stroke-linejoin: round;
 }
 .mol-label.inside {
-  font: 700 10px var(--sans);
-  fill: #3d275c;
+  font: 700 11.5px var(--sans);
+  fill: #2d1b4e;
   stroke: none;
 }
 

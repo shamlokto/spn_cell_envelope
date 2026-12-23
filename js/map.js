@@ -19,9 +19,10 @@ export const GROUP_COLORS = {
   capsule:         { fill: '#8e4a8c', stroke: '#5d2b5c', light: '#f5e8f5', label: 'Serotype 2 capsule (cps2)' },
 };
 
-// Membrane bilayer sits at y = 228..268 across all 4 views (dipping slightly to 244..284 at midcell on the Divisome view).
-// PG cell wall sits at y = 78..198.
-// Cytoplasm sits at y = 272..546.
+// Shared anatomical template across all 4 views (viewBox 0 0 1180 572):
+// PG cell wall: y = 68..184 (dipping to 210 at midcell on Divisome)
+// Cytoplasmic membrane bilayer: y = 220..262 (dipping to 238..280 at midcell on Divisome)
+// Cytoplasm: y = 262..560
 
 const PROCESS_VIEWS = [
   {
@@ -31,14 +32,28 @@ const PROCESS_VIEWS = [
     septumDip: true,
     caption: 'Midcell Z-ring positioning, septal PG synthesis (FtsW–PBP2x & DivIB–DivIC–FtsL), FtsEX–PcsB remodeling, StkP/PhpP & WalRK signaling, and chromosome segregation (Briggs et al. 2021).',
     zones: [
-      { x: 215, text: 'POSITIONING & SIGNALING', cls: 'zone-h div' },
-      { x: 615, text: 'SEPTAL DIVISOME (INNER RING)', cls: 'zone-h div' },
-      { x: 995, text: 'REMODELING & HOMEOSTASIS', cls: 'zone-h pbp' },
+      { x: 215, text: 'POSITIONING & CHROMOSOME COUPLING', cls: 'zone-h div' },
+      { x: 622, text: 'SEPTAL DIVISOME & Z-RING (INNER RING)', cls: 'zone-h div' },
+      { x: 1008, text: 'SIGNALING & REMODELING', cls: 'zone-h pbp' },
+    ],
+    subpanels: [
+      { x: 404, y: 318, w: 422, h: 138, title: 'Z-RING & EARLY DIVISOME' },
+      { x: 52,  y: 416, w: 332, h: 112, title: 'CHROMOSOME REPLICATION & SEGREGATION' },
+      { x: 472, y: 470, w: 288, h: 80,  title: 'RNA & GROWTH REGULATORS' },
+    ],
+    tethers: [
+      [548, 280, 548, 344], // inner leaflet -> FtsA
+      [632, 280, 632, 344], // inner leaflet -> SepF
+      [548, 378, 574, 404], // FtsA -> FtsZ
+      [632, 378, 610, 404], // SepF -> FtsZ
+      [638, 418, 678, 418], // FtsZ -> ZapA
+      [482, 386, 526, 368], // DivIVA -> FtsA/Z-ring
+      [756, 386, 718, 408], // GpsB -> Z-ring
     ],
     halos: [
-      { id: 'divibc-ftsl', label: 'DivIB–DivIC–FtsL', x: 356, y: 152, w: 170, h: 150, group: 'divisome' },
-      { id: 'ftsw-pbp2x',  label: 'FtsW–PBP2x',       x: 544, y: 132, w: 150, h: 174, group: 'divisome' },
-      { id: 'ftsex-pcsb',  label: 'FtsEX–PcsB',       x: 716, y: 112, w: 148, h: 224, group: 'divisome' },
+      { id: 'divibc-ftsl', label: 'DivIB–DivIC–FtsL', x: 374, y: 126, w: 180, h: 164, group: 'divisome' },
+      { id: 'ftsw-pbp2x',  label: 'FtsW–PBP2x',       x: 566, y: 110, w: 146, h: 182, group: 'divisome' },
+      { id: 'ftsex-pcsb',  label: 'FtsEX–PcsB',       x: 724, y: 94,  w: 144, h: 234, group: 'divisome' },
     ],
     stages: [
       { id: 'all',    label: 'All Divisome',   genes: null, complexes: null },
@@ -48,46 +63,46 @@ const PROCESS_VIEWS = [
     ],
     nodes: [
       // Extracellular / PG
-      { gene: 'pcsB',   x: 806, y: 172, shape: 'pcsB',       zone: 'Septal remodeling (FtsEX–PcsB)', group: 'hydrolase' },
-      { gene: 'lytB',   x: 1050, y: 120, shape: 'cbp',       zone: 'Polar chain dispersal', group: 'hydrolase' },
-      // Membrane-spanning (ALL sit directly in the bilayer y ~ 244..264!)
-      { gene: 'mapZ',   x: 132, y: 298, shape: 'mapZ',       zone: 'Equatorial positioning', group: 'divisome' },
-      { gene: 'ezrA',   x: 212, y: 316, shape: 'ezrA',       zone: 'Z-ring & membrane tether', group: 'divisome' },
-      { gene: 'ftsK',   x: 294, y: 310, shape: 'ftsK',       zone: 'Septal DNA translocation', group: 'divisome' },
-      { gene: 'divIB',  x: 386, y: 222, shape: 'bitopicTop', zone: 'Septal divisome (inner ring)', group: 'divisome' },
-      { gene: 'divIC',  x: 440, y: 228, shape: 'bitopicSm',  zone: 'Septal divisome (inner ring)', group: 'divisome' },
-      { gene: 'ftsL',   x: 494, y: 228, shape: 'bitopicSm',  zone: 'Septal divisome (inner ring)', group: 'divisome' },
-      { gene: 'ftsW',   x: 586, y: 256, shape: 'seds',       zone: 'Septal divisome (inner ring)', group: 'divisome' },
-      { gene: 'pbp2x',  x: 650, y: 210, shape: 'bpbpPasta',  zone: 'Septal divisome (inner ring)', group: 'PBP' },
-      { gene: 'ftsX',   x: 758, y: 252, shape: 'ftsX',       zone: 'Septal remodeling (FtsEX–PcsB)', group: 'divisome' },
-      { gene: 'stkP',   x: 916, y: 204, shape: 'stkP',       zone: 'Septal signaling (Ser/Thr kinase)', group: 'divisome' },
-      { gene: 'walK',   x: 1030, y: 254, shape: 'bitopicBot', zone: 'WalRK cell-wall TCS (Type I kinase)', group: 'divisome' },
-      // Cytoplasmic (y = 304..505)
-      { gene: 'ftsE',   x: 758, y: 304, shape: 'atpase',     zone: 'Septal remodeling (FtsEX–PcsB)', group: 'divisome' },
-      { gene: 'phpP',   x: 916, y: 342, shape: 'glob',       zone: 'StkP cognate phosphatase', group: 'divisome' },
-      { gene: 'walR',   x: 1030, y: 342, shape: 'glob',      zone: 'WalRK cell-wall response regulator', group: 'divisome' },
-      { gene: 'ftsA',   x: 520, y: 360, shape: 'ftsA',       zone: 'Z-ring & membrane tether', group: 'divisome' },
-      { gene: 'sepF',   x: 604, y: 362, shape: 'sepF',       zone: 'Z-ring & membrane tether', group: 'divisome' },
-      { gene: 'ftsZ',   x: 562, y: 418, shape: 'ftsZ',       zone: 'Z-ring protofilament', group: 'divisome' },
-      { gene: 'zapA',   x: 660, y: 416, shape: 'zapA',       zone: 'Z-ring cross-linker', group: 'divisome' },
-      { gene: 'gpsB',   x: 758, y: 396, shape: 'hexamer',    zone: 'Divisome scaffold', group: 'divisome' },
-      { gene: 'divIVA', x: 432, y: 422, shape: 'coiled',     zone: 'Polar & septal curvature scaffold', group: 'divisome' },
-      { gene: 'ccrZ',   x: 206, y: 486, shape: 'glob',       zone: 'Replication–division coupling', group: 'divisome' },
-      { gene: 'rocS',   x: 296, y: 486, shape: 'glob',       zone: 'Chromosome segregation', group: 'divisome' },
-      { gene: 'parB',   x: 386, y: 486, shape: 'glob',       zone: 'Chromosome partitioning', group: 'divisome' },
-      { gene: 'smc',    x: 484, y: 486, shape: 'coiled',     zone: 'Chromosome condensin', group: 'divisome' },
-      { gene: 'khpA',   x: 686, y: 486, shape: 'khp',        zone: 'RNA-binding elongation regulator', group: 'divisome' },
-      { gene: 'khpB',   x: 766, y: 486, shape: 'khp',        zone: 'RNA-binding elongation regulator', group: 'divisome' },
-      { gene: 'engB',   x: 856, y: 486, shape: 'glob',       zone: 'Ribosome-biogenesis GTPase', group: 'divisome' },
+      { gene: 'pcsB',   x: 822, y: 162, shape: 'pcsB',       zone: 'Septal remodeling (FtsEX–PcsB)', group: 'hydrolase' },
+      { gene: 'lytB',   x: 1084, y: 124, shape: 'cbp',       zone: 'Polar chain dispersal', group: 'hydrolase' },
+      // Membrane-spanning (ALL physically span the bilayer y = 220..262, dipping to 238..280 at midcell)
+      { gene: 'mapZ',   x: 118, y: 292, shape: 'mapZ',       zone: 'Equatorial positioning', group: 'divisome' },
+      { gene: 'ezrA',   x: 208, y: 310, shape: 'ezrA',       zone: 'Z-ring & membrane tether', group: 'divisome' },
+      { gene: 'ftsK',   x: 298, y: 304, shape: 'ftsK',       zone: 'Septal DNA translocation', group: 'divisome' },
+      { gene: 'divIB',  x: 406, y: 214, shape: 'bitopicTop', zone: 'Septal divisome (inner ring)', group: 'divisome' },
+      { gene: 'divIC',  x: 466, y: 222, shape: 'bitopicSm',  zone: 'Septal divisome (inner ring)', group: 'divisome' },
+      { gene: 'ftsL',   x: 524, y: 222, shape: 'bitopicSm',  zone: 'Septal divisome (inner ring)', group: 'divisome' },
+      { gene: 'ftsW',   x: 604, y: 252, shape: 'seds',       zone: 'Septal divisome (inner ring)', group: 'divisome', labelDy: 38 },
+      { gene: 'pbp2x',  x: 672, y: 204, shape: 'bpbpPasta',  zone: 'Septal divisome (inner ring)', group: 'PBP', labelDy: -55 },
+      { gene: 'ftsX',   x: 766, y: 248, shape: 'ftsX',       zone: 'Septal remodeling (FtsEX–PcsB)', group: 'divisome' },
+      { gene: 'stkP',   x: 938, y: 194, shape: 'stkP',       zone: 'Septal signaling (Ser/Thr kinase)', group: 'divisome' },
+      { gene: 'walK',   x: 1054, y: 248, shape: 'bitopicBot', zone: 'WalRK cell-wall TCS (Type I kinase)', group: 'divisome' },
+      // Cytoplasmic — FtsE & Signaling
+      { gene: 'ftsE',   x: 766, y: 300, shape: 'atpase',     zone: 'Septal remodeling (FtsEX–PcsB)', group: 'divisome', labelDy: 24 },
+      { gene: 'phpP',   x: 938, y: 356, shape: 'glob',       zone: 'StkP cognate phosphatase', group: 'divisome' },
+      { gene: 'walR',   x: 1054, y: 356, shape: 'glob',      zone: 'WalRK cell-wall response regulator', group: 'divisome' },
+      // Cytoplasmic — Z-ring & Early Divisome (grouped tightly below septum)
+      { gene: 'divIVA', x: 458, y: 386, shape: 'coiled',     zone: 'Polar & septal curvature scaffold', group: 'divisome' },
+      { gene: 'ftsA',   x: 548, y: 360, shape: 'ftsA',       zone: 'Z-ring & membrane tether', group: 'divisome' },
+      { gene: 'sepF',   x: 632, y: 360, shape: 'sepF',       zone: 'Z-ring & membrane tether', group: 'divisome' },
+      { gene: 'ftsZ',   x: 590, y: 418, shape: 'ftsZ',       zone: 'Z-ring protofilament', group: 'divisome' },
+      { gene: 'zapA',   x: 698, y: 418, shape: 'zapA',       zone: 'Z-ring cross-linker', group: 'divisome' },
+      { gene: 'gpsB',   x: 778, y: 386, shape: 'hexamer',    zone: 'Divisome scaffold', group: 'divisome' },
+      // Cytoplasmic — Chromosome Replication & Segregation (directly below FtsK)
+      { gene: 'ccrZ',   x: 96,  y: 472, shape: 'glob',       zone: 'Replication–division coupling', group: 'divisome' },
+      { gene: 'rocS',   x: 174, y: 472, shape: 'glob',       zone: 'Chromosome segregation', group: 'divisome' },
+      { gene: 'parB',   x: 252, y: 472, shape: 'glob',       zone: 'Chromosome partitioning', group: 'divisome' },
+      { gene: 'smc',    x: 334, y: 472, shape: 'coiled',     zone: 'Chromosome condensin', group: 'divisome' },
+      // Cytoplasmic — RNA & Growth Regulators
+      { gene: 'khpA',   x: 526, y: 508, shape: 'khp',        zone: 'RNA-binding elongation regulator', group: 'divisome' },
+      { gene: 'khpB',   x: 616, y: 508, shape: 'khp',        zone: 'RNA-binding elongation regulator', group: 'divisome' },
+      { gene: 'engB',   x: 706, y: 508, shape: 'glob',       zone: 'Ribosome-biogenesis GTPase', group: 'divisome' },
     ],
     arrows: [
-      [916, 294, 916, 324],  // StkP <-> PhpP
-      [1030, 296, 1030, 324], // WalK -> WalR
+      [938, 294, 938, 336],  // StkP <-> PhpP
+      [1054, 294, 1054, 336], // WalK -> WalR
     ],
-    notes: [
-      { x: 562, y: 462, text: 'Z-RING & EARLY DIVISOME' },
-      { x: 345, y: 526, text: 'CHROMOSOME REPLICATION & SEGREGATION' },
-    ],
+    notes: [],
   },
 
   {
@@ -98,44 +113,44 @@ const PROCESS_VIEWS = [
     caption: 'Peripheral PG elongation (Rod complex, CozEa/b, CopD, MpgA/B), class A PBPs and regulators (GarP–PBP1a, MacP–PBP2a, PBP1b), carboxypeptidases (DacB/C), PG modification (PgdA/OatA), Sortase A, and surface hydrolases.',
     zones: [
       { x: 255, text: 'PERIPHERAL ELONGASOME (OUTER RING)', cls: 'zone-h elong' },
-      { x: 670, text: 'CLASS A PBPs & REGULATORS', cls: 'zone-h pbp' },
-      { x: 1015, text: 'MODIFICATION, SORTING & HYDROLASES', cls: 'zone-h pbp' },
+      { x: 690, text: 'CLASS A PBPs & REGULATORS', cls: 'zone-h pbp' },
+      { x: 1025, text: 'MODIFICATION, SORTING & HYDROLASES', cls: 'zone-h pbp' },
     ],
     halos: [
-      { id: 'rod-complex', label: 'Rod complex (AF3)', x: 84,  y: 126, w: 320, h: 184, group: 'elongasome' },
-      { id: 'roda-pbp2b',  label: 'RodA–PBP2b',        x: 152, y: 140, w: 112, h: 162, group: 'elongasome', nested: true },
-      { id: 'garp-pbp1a',  label: 'GarP–PBP1a',        x: 618, y: 136, w: 118, h: 154, group: 'PBP' },
+      { id: 'rod-complex', label: 'Rod complex (AF3)', x: 76,  y: 118, w: 332, h: 198, group: 'elongasome' },
+      { id: 'roda-pbp2b',  label: 'RodA–PBP2b',        x: 144, y: 134, w: 122, h: 174, group: 'elongasome', nested: true },
+      { id: 'garp-pbp1a',  label: 'GarP–PBP1a',        x: 628, y: 112, w: 126, h: 176, group: 'PBP' },
     ],
     nodes: [
       // Extracellular / PG wall
-      { gene: 'lytA',   x: 210, y: 106, shape: 'cbp',        zone: 'Major autolysin (amidase)', group: 'hydrolase' },
-      { gene: 'lytC',   x: 330, y: 106, shape: 'cbp',        zone: 'Choline-binding muramidase', group: 'hydrolase' },
-      { gene: 'cbpD',   x: 450, y: 106, shape: 'cbp',        zone: 'Fratricide CHAP hydrolase', group: 'hydrolase' },
-      { gene: 'dacB',   x: 754, y: 118, shape: 'scissor',    zone: 'Lipoprotein L,D-carboxypeptidase', group: 'PBP' },
-      { gene: 'dacC',   x: 846, y: 118, shape: 'scissor',    zone: 'D,D-carboxypeptidase (DacA / PBP3)', group: 'PBP' },
-      // Membrane-spanning (ALL 18 physically span the bilayer y = 228..268!)
-      { gene: 'cozEa',  x: 118, y: 246, shape: 'multiTM',    zone: 'Peripheral elongasome', group: 'elongasome' },
-      { gene: 'rodA',   x: 182, y: 246, shape: 'seds',       zone: 'Peripheral elongasome', group: 'elongasome' },
-      { gene: 'pbp2b',  x: 234, y: 204, shape: 'bpbp',       zone: 'Peripheral elongasome', group: 'PBP' },
-      { gene: 'mreC',   x: 286, y: 204, shape: 'stalk',      zone: 'Peripheral elongasome', group: 'elongasome' },
-      { gene: 'mreD',   x: 334, y: 246, shape: 'multiTM',    zone: 'Peripheral elongasome', group: 'elongasome' },
-      { gene: 'rodZ',   x: 382, y: 244, shape: 'bitopic',    zone: 'Peripheral elongasome', group: 'elongasome' },
-      { gene: 'cozEb',  x: 444, y: 246, shape: 'multiTM',    zone: 'Elongasome paralog', group: 'elongasome' },
-      { gene: 'copD',   x: 498, y: 236, shape: 'bitopicTop', zone: 'PBP1a/PBP2b coordinator', group: 'elongasome' },
-      { gene: 'mpgA',   x: 544, y: 212, shape: 'lyaseTM',    zone: 'Peripheral PG muramidase', group: 'elongasome' },
-      { gene: 'mpgB',   x: 588, y: 212, shape: 'lyaseTM',    zone: 'Membrane PG muramidase (Pmp23)', group: 'hydrolase' },
-      { gene: 'garP',   x: 646, y: 242, shape: 'bitopic',    zone: 'PBP1a regulator', group: 'PG_synthesis' },
-      { gene: 'pbp1a',  x: 702, y: 204, shape: 'apbp',       zone: 'Class A PBP (bifunctional)', group: 'PBP' },
-      { gene: 'macP',   x: 766, y: 254, shape: 'bitopicBot', zone: 'PBP2a activator', group: 'PG_synthesis' },
-      { gene: 'pbp2a',  x: 816, y: 204, shape: 'apbp',       zone: 'Class A PBP (bifunctional)', group: 'PBP' },
-      { gene: 'pbp1b',  x: 882, y: 204, shape: 'apbp',       zone: 'Class A PBP (bifunctional)', group: 'PBP' },
-      { gene: 'pgdA',   x: 954, y: 224, shape: 'bitopicTop', zone: 'PG GlcNAc N-deacetylase', group: 'PG_modification' },
-      { gene: 'oatA',   x: 1022, y: 246, shape: 'multiTM',   zone: 'PG MurNAc O-acetyltransferase', group: 'PG_modification' },
-      { gene: 'srtA',   x: 1094, y: 224, shape: 'bitopicTop', zone: 'LPxTG surface-protein Sortase A', group: 'PG_modification' },
+      { gene: 'lytA',   x: 205, y: 102, shape: 'cbp',        zone: 'Major autolysin (amidase)', group: 'hydrolase' },
+      { gene: 'lytC',   x: 330, y: 102, shape: 'cbp',        zone: 'Choline-binding muramidase', group: 'hydrolase' },
+      { gene: 'cbpD',   x: 455, y: 102, shape: 'cbp',        zone: 'Fratricide CHAP hydrolase', group: 'hydrolase' },
+      { gene: 'dacB',   x: 774, y: 98,  shape: 'scissor',    zone: 'Lipoprotein L,D-carboxypeptidase', group: 'PBP', labelDy: 24 },
+      { gene: 'dacC',   x: 874, y: 98,  shape: 'scissor',    zone: 'D,D-carboxypeptidase (DacA / PBP3)', group: 'PBP', labelDy: 24 },
+      // Membrane-spanning (ALL 18 physically span the bilayer y = 220..262)
+      { gene: 'cozEa',  x: 112, y: 241, shape: 'multiTM',    zone: 'Peripheral elongasome', group: 'elongasome' },
+      { gene: 'rodA',   x: 178, y: 241, shape: 'seds',       zone: 'Peripheral elongasome', group: 'elongasome' },
+      { gene: 'pbp2b',  x: 236, y: 198, shape: 'bpbp',       zone: 'Peripheral elongasome', group: 'PBP' },
+      { gene: 'mreC',   x: 288, y: 198, shape: 'stalk',      zone: 'Peripheral elongasome', group: 'elongasome' },
+      { gene: 'mreD',   x: 336, y: 241, shape: 'multiTM',    zone: 'Peripheral elongasome', group: 'elongasome' },
+      { gene: 'rodZ',   x: 388, y: 238, shape: 'bitopic',    zone: 'Peripheral elongasome', group: 'elongasome' },
+      { gene: 'cozEb',  x: 446, y: 241, shape: 'multiTM',    zone: 'Elongasome paralog', group: 'elongasome' },
+      { gene: 'copD',   x: 498, y: 230, shape: 'bitopicTop', zone: 'PBP1a/PBP2b coordinator', group: 'elongasome', labelDy: -42 },
+      { gene: 'mpgA',   x: 548, y: 204, shape: 'lyaseTM',    zone: 'Peripheral PG muramidase', group: 'elongasome', labelDy: -38 },
+      { gene: 'mpgB',   x: 602, y: 204, shape: 'lyaseTM',    zone: 'Membrane PG muramidase (Pmp23)', group: 'hydrolase', labelDy: -38 },
+      { gene: 'garP',   x: 656, y: 238, shape: 'bitopic',    zone: 'PBP1a regulator', group: 'PG_synthesis' },
+      { gene: 'pbp1a',  x: 718, y: 198, shape: 'apbp',       zone: 'Class A PBP (bifunctional)', group: 'PBP' },
+      { gene: 'macP',   x: 780, y: 248, shape: 'bitopicBot', zone: 'PBP2a activator', group: 'PG_synthesis' },
+      { gene: 'pbp2a',  x: 834, y: 198, shape: 'apbp',       zone: 'Class A PBP (bifunctional)', group: 'PBP' },
+      { gene: 'pbp1b',  x: 900, y: 198, shape: 'apbp',       zone: 'Class A PBP (bifunctional)', group: 'PBP' },
+      { gene: 'pgdA',   x: 970, y: 218, shape: 'bitopicTop', zone: 'PG GlcNAc N-deacetylase', group: 'PG_modification' },
+      { gene: 'oatA',   x: 1040, y: 241, shape: 'multiTM',   zone: 'PG MurNAc O-acetyltransferase', group: 'PG_modification' },
+      { gene: 'srtA',   x: 1110, y: 218, shape: 'bitopicTop', zone: 'LPxTG surface-protein Sortase A', group: 'PG_modification' },
     ],
     arrows: [],
     notes: [
-      { x: 590, y: 368, text: 'All 18 integral membrane enzymes above span the cytoplasmic bilayer; DacB (lipoprotein) and DacC (C-term amphipathic helix) anchor to the outer leaflet.' },
+      { x: 590, y: 372, text: 'All 18 integral membrane enzymes above span the cytoplasmic bilayer; DacB (lipoprotein) and DacC (C-term amphipathic helix) anchor to the outer leaflet.' },
     ],
   },
 
@@ -143,62 +158,129 @@ const PROCESS_VIEWS = [
     id: 'precursors',
     title: '3. PG Precursors & Und-P Cycle',
     septumDip: false,
-    caption: 'Complete peptidoglycan precursor flux: hexosamine synthesis (GlmS/M/U), D-amino acid racemases (Alr, MurI), soluble Mur cascade (MurA/Z → MurF + Ddl), inner-leaflet Lipid I/II assembly & modification (MraY, MurG, MurT/GatD, MurM/N), Lipid II flipping (MurJ), and Und-P recycling (UppS, UppP/PgpB, UptA/PopT).',
+    caption: 'Complete peptidoglycan precursor flux with chemical intermediates: hexosamine synthesis (Fru-6-P → UDP-GlcNAc), soluble Mur cascade (UDP-GlcNAc → Park\'s nucleotide), D-amino acid supply, inner-leaflet Lipid I/II synthesis & modification, Lipid II flipping (MurJ), PG polymerization, and Und-P carrier recycling.',
     zones: [
-      { x: 290, text: 'LIPID I / II SYNTHESIS & MODIFICATION', cls: 'zone-h pbp' },
-      { x: 640, text: 'LIPID II FLIPPASE', cls: 'zone-h div' },
+      { x: 280, text: 'LIPID I / II SYNTHESIS & MODIFICATION', cls: 'zone-h pbp' },
+      { x: 640, text: 'LIPID II FLIPPING & PG POLYMERIZATION', cls: 'zone-h div' },
       { x: 965, text: 'UND-P CARRIER RECYCLING', cls: 'zone-h elong' },
+    ],
+    subpanels: [
+      { x: 42,  y: 390, w: 414, h: 86, title: 'HEXOSAMINE PATHWAY' },
+      { x: 486, y: 390, w: 604, h: 86, title: 'D-AMINO ACID PRECURSORS' },
+      { x: 42,  y: 488, w: 912, h: 90, title: 'SOLUBLE MUR CASCADE (UDP-MurNAc-PENTAPEPTIDE)' },
+    ],
+    metabolites: [
+      // Outer leaflet / PG wall
+      { x: 640, y: 176, w: 102, label: 'Lipid II (out)', key: true },
+      { x: 814, y: 176, w: 66,  label: 'Und-PP', key: true },
+      { x: 994, y: 176, w: 58,  label: 'Und-P', key: true },
+      // Inner leaflet Lipid I / II & Und-P pool
+      { x: 106, y: 302, w: 66,  label: 'Und-P', key: true },
+      { x: 282, y: 302, w: 64,  label: 'Lipid I', key: true },
+      { x: 468, y: 302, w: 68,  label: 'Lipid II', key: true },
+      { x: 572, y: 302, w: 86,  label: 'Mod. Lipid II', key: true },
+      { x: 1074, y: 302, w: 72, label: 'Und-P (in)', key: true },
+      // De novo Und-PP
+      { x: 782, y: 342, w: 80,  label: 'FPP + 8 IPP' },
+      { x: 996, y: 342, w: 64,  label: 'Und-PP' },
+      // Hexosamine pathway (Row 1 Left)
+      { x: 76,  y: 460, w: 58,  label: 'Fru-6-P' },
+      { x: 184, y: 460, w: 68,  label: 'GlcN-6-P' },
+      { x: 294, y: 460, w: 68,  label: 'GlcN-1-P' },
+      { x: 406, y: 460, w: 86,  label: 'UDP-GlcNAc', key: true },
+      // D-Amino acid supply (Row 1 Right)
+      { x: 518, y: 460, w: 48,  label: 'L-Glu' },
+      { x: 636, y: 460, w: 50,  label: 'D-Glu', key: true },
+      { x: 752, y: 460, w: 48,  label: 'L-Ala' },
+      { x: 874, y: 460, w: 50,  label: 'D-Ala' },
+      { x: 1030, y: 460, w: 80, label: 'D-Ala-D-Ala', key: true },
+      // Soluble Mur cascade (Row 2)
+      { x: 192, y: 560, w: 100, label: 'UDP-GlcNAc-EP' },
+      { x: 334, y: 560, w: 88,  label: 'UDP-MurNAc', key: true },
+      { x: 462, y: 560, w: 56,  label: '-L-Ala' },
+      { x: 586, y: 560, w: 58,  label: '-D-Glu' },
+      { x: 710, y: 560, w: 56,  label: '-L-Lys' },
+      { x: 874, y: 560, w: 120, label: 'UDP-MurNAc-5P', key: true },
+    ],
+    rxns: [
+      // Hexosamine: Fru-6-P -> GlcN-6-P -> GlcN-1-P -> UDP-GlcNAc
+      { d: 'M 106,460 L 146,460' },
+      { d: 'M 220,460 L 256,460' },
+      { d: 'M 330,460 L 359,460' },
+      // UDP-GlcNAc feeds MurG (up) AND MurA/Z (down-left)
+      { d: 'M 396,446 L 396,356 L 372,324', dashed: true },
+      { d: 'M 406,474 L 406,482 L 54,482 L 54,560 L 138,560' },
+      // Mur cascade: UDP-GlcNAc-EP -> UDP-MurNAc -> -L-Ala -> -D-Glu -> -L-Lys -> UDP-MurNAc-5P
+      { d: 'M 244,560 L 286,560' },
+      { d: 'M 380,560 L 430,560' },
+      { d: 'M 492,560 L 553,560' },
+      { d: 'M 617,560 L 678,560' },
+      { d: 'M 740,560 L 810,560' },
+      // D-Amino acid feeds: L-Glu -> D-Glu -> MurD; L-Ala -> D-Ala -> D-Ala-D-Ala -> MurF
+      { d: 'M 544,460 L 607,460' },
+      { d: 'M 636,474 L 636,482 L 524,482 L 524,510', dashed: true },
+      { d: 'M 778,460 L 845,460' },
+      { d: 'M 901,460 L 986,460' },
+      { d: 'M 1030,474 L 1030,528 L 806,528', dashed: true },
+      // Park's nucleotide (UDP-MurNAc-5P) -> MraY along clean bottom/left track
+      { d: 'M 874,574 L 874,592 L 24,592 L 24,264 L 180,264', label: "Park's nucleotide → MraY", lx: 470, ly: 588 },
+      // Inner leaflet: Und-P -> MraY -> Lipid I -> MurG -> Lipid II -> Mod. Lipid II -> MurJ
+      { d: 'M 140,302 L 184,274' },
+      { d: 'M 222,270 L 254,292' },
+      { d: 'M 316,302 L 430,302' },
+      { d: 'M 504,302 L 526,302' },
+      // MurT/GatD & MurM/MurN catalysis ticks up to Lipid II
+      { d: 'M 468,342 L 468,318', dashed: true },
+      { d: 'M 596,342 L 578,318', dashed: true },
+      // Mod. Lipid II -> MurJ -> Lipid II (out)
+      { d: 'M 616,302 L 640,280 L 640,192' },
+      // Lipid II (out) -> Nascent PG strand & releases Und-PP (out)
+      { d: 'M 640,162 Q 638,136 622,124' },
+      { d: 'M 692,176 L 777,176', label: 'SEDS / aPBPs', lx: 734, ly: 168 },
+      // Und-PP (out) -> UppP/PgpB -> Und-P (out) -> UptA/PopT -> Und-P (in)
+      { d: 'M 848,176 Q 906,154 961,176', label: '−Pi', lx: 906, ly: 156 },
+      { d: 'M 1024,176 L 1074,176 L 1074,286' },
+      // De novo UppS: FPP + 8 IPP -> Und-PP -> feeds Und-PP pool
+      { d: 'M 824,342 L 960,342' },
+      { d: 'M 996,328 L 996,294 L 908,294 L 878,270', dashed: true },
+      // Und-P recycling return track (inner leaflet)
+      { d: 'M 1074,316 L 1074,380 L 106,380 L 106,318', dashed: true, label: 'Und-P recycling (shared with TA & CPS)', lx: 786, ly: 376 },
     ],
     halos: [],
     nodes: [
-      // Membrane-spanning (ALL 6 integral membrane proteins physically span y = 228..268!)
-      { gene: 'mraY',   x: 240, y: 246, shape: 'multiTM',    zone: 'Lipid I synthase (10-TM)', group: 'PG_synthesis' },
-      { gene: 'murJ',   x: 640, y: 246, shape: 'seds',       zone: 'Lipid II flippase (14-TM)', group: 'PG_synthesis' },
-      { gene: 'uppP',   x: 840, y: 246, shape: 'multiTM',    zone: 'Und-PP phosphatase (recycling)', group: 'PG_synthesis' },
-      { gene: 'pgpB',   x: 926, y: 246, shape: 'multiTM',    zone: 'Redundant PAP2 Und-PP phosphatase', group: 'PG_synthesis' },
-      { gene: 'uptA',   x: 1012, y: 246, shape: 'multiTM4',  zone: 'DedA Und-P flippase', group: 'PG_synthesis' },
-      { gene: 'popT',   x: 1094, y: 246, shape: 'multiTM',   zone: 'DUF368 Und-P flippase (redundant with UptA)', group: 'PG_synthesis' },
-      // Inner-leaflet peripheral (hugging the cytoplasmic side of the bilayer, y = 308..318!)
-      { gene: 'murG',   x: 344, y: 308, shape: 'periphMem',  zone: 'Lipid II synthase (inner leaflet)', group: 'PG_synthesis' },
-      { gene: 'murT',   x: 444, y: 312, shape: 'enzyme',     zone: 'Lipid II D-Glu amidation', group: 'PG_modification' },
-      { gene: 'gatD',   x: 518, y: 312, shape: 'enzyme',     zone: 'Lipid II D-Glu amidation', group: 'PG_modification' },
-      { gene: 'murM',   x: 444, y: 362, shape: 'enzyme',     zone: 'Lipid II peptide branching', group: 'PG_modification' },
-      { gene: 'murN',   x: 518, y: 362, shape: 'enzyme',     zone: 'Lipid II peptide branching', group: 'PG_modification' },
-      // Cytoplasmic Row 1: Upstream UDP-GlcNAc & Und-PP synthase (y = 420)
-      { gene: 'glmS',   x: 110, y: 416, shape: 'enzyme',     zone: 'UDP-GlcNAc biosynthesis', group: 'PG_synthesis' },
-      { gene: 'glmM',   x: 196, y: 416, shape: 'enzyme',     zone: 'UDP-GlcNAc biosynthesis', group: 'PG_synthesis' },
-      { gene: 'glmU',   x: 282, y: 416, shape: 'enzyme',     zone: 'UDP-GlcNAc biosynthesis', group: 'PG_synthesis' },
-      { gene: 'uppS',   x: 883, y: 386, shape: 'enzyme',     zone: 'Und-PP lipid carrier synthase', group: 'PG_synthesis' },
-      // Cytoplasmic Row 2: Soluble Mur cascade + racemases (y = 486..522)
-      { gene: 'murA',   x: 110, y: 472, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
-      { gene: 'murZ',   x: 110, y: 518, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
-      { gene: 'murB',   x: 204, y: 494, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
-      { gene: 'murC',   x: 294, y: 494, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
-      { gene: 'murD',   x: 384, y: 494, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
-      { gene: 'murI',   x: 384, y: 438, shape: 'enzyme',     zone: 'Glutamate racemase (feeds MurD)', group: 'PG_synthesis' },
-      { gene: 'murE',   x: 474, y: 494, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
-      { gene: 'murF',   x: 564, y: 494, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
-      { gene: 'ddl',    x: 660, y: 494, shape: 'enzyme',     zone: 'D-Ala-D-Ala ligase (feeds MurF)', group: 'PG_synthesis' },
-      { gene: 'alr',    x: 756, y: 494, shape: 'enzyme',     zone: 'Alanine racemase (feeds Ddl)', group: 'PG_synthesis' },
+      // Membrane-spanning (ALL 6 integral membrane proteins physically span y = 220..262!)
+      { gene: 'mraY',   x: 204, y: 241, shape: 'multiTM',    zone: 'Lipid I synthase (10-TM)', group: 'PG_synthesis', labelDy: -30 },
+      { gene: 'murJ',   x: 640, y: 241, shape: 'seds',       zone: 'Lipid II flippase (14-TM)', group: 'PG_synthesis', labelDy: 38 },
+      { gene: 'uppP',   x: 868, y: 241, shape: 'multiTM',    zone: 'Und-PP phosphatase (recycling)', group: 'PG_synthesis', labelDy: 36 },
+      { gene: 'pgpB',   x: 944, y: 241, shape: 'multiTM',    zone: 'Redundant PAP2 Und-PP phosphatase', group: 'PG_synthesis', labelDy: 36 },
+      { gene: 'uptA',   x: 1034, y: 241, shape: 'multiTM4',  zone: 'DedA Und-P flippase', group: 'PG_synthesis', labelDy: -28 },
+      { gene: 'popT',   x: 1114, y: 241, shape: 'multiTM',   zone: 'DUF368 Und-P flippase (redundant with UptA)', group: 'PG_synthesis', labelDy: -30 },
+      // Inner-leaflet peripheral & modifying enzymes
+      { gene: 'murG',   x: 372, y: 302, shape: 'periphMem',  zone: 'Lipid II synthase (inner leaflet)', group: 'PG_synthesis', labelDy: -20 },
+      { gene: 'murT',   x: 438, y: 356, shape: 'enzyme',     zone: 'Lipid II D-Glu amidation', group: 'PG_modification' },
+      { gene: 'gatD',   x: 500, y: 356, shape: 'enzyme',     zone: 'Lipid II D-Glu amidation', group: 'PG_modification' },
+      { gene: 'murM',   x: 568, y: 356, shape: 'enzyme',     zone: 'Lipid II peptide branching', group: 'PG_modification' },
+      { gene: 'murN',   x: 630, y: 356, shape: 'enzyme',     zone: 'Lipid II peptide branching', group: 'PG_modification' },
+      // De novo Und-PP synthase
+      { gene: 'uppS',   x: 896, y: 342, shape: 'enzyme',     zone: 'Und-PP lipid carrier synthase', group: 'PG_synthesis' },
+      // Cytoplasmic Row 1: Hexosamine enzymes & D-amino acid racemases/ligase (seated cleanly below headers, above reaction arrows)
+      { gene: 'glmS',   x: 128, y: 428, shape: 'enzyme',     zone: 'UDP-GlcNAc biosynthesis', group: 'PG_synthesis' },
+      { gene: 'glmM',   x: 238, y: 428, shape: 'enzyme',     zone: 'UDP-GlcNAc biosynthesis', group: 'PG_synthesis' },
+      { gene: 'glmU',   x: 346, y: 428, shape: 'enzyme',     zone: 'UDP-GlcNAc biosynthesis', group: 'PG_synthesis' },
+      { gene: 'murI',   x: 576, y: 428, shape: 'enzyme',     zone: 'Glutamate racemase (feeds MurD)', group: 'PG_synthesis' },
+      { gene: 'alr',    x: 812, y: 428, shape: 'enzyme',     zone: 'Alanine racemase (feeds Ddl)', group: 'PG_synthesis' },
+      { gene: 'ddl',    x: 944, y: 428, shape: 'enzyme',     zone: 'D-Ala-D-Ala ligase (feeds MurF)', group: 'PG_synthesis' },
+      // Cytoplasmic Row 2: Soluble Mur cascade enzymes (seated cleanly below header, above substrate->product arrows)
+      { gene: 'murA',   x: 92,  y: 528, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
+      { gene: 'murZ',   x: 154, y: 528, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
+      { gene: 'murB',   x: 264, y: 528, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
+      { gene: 'murC',   x: 404, y: 528, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
+      { gene: 'murD',   x: 524, y: 528, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
+      { gene: 'murE',   x: 648, y: 528, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
+      { gene: 'murF',   x: 774, y: 528, shape: 'enzyme',     zone: 'Cytoplasmic PG precursor pathway', group: 'PG_synthesis' },
     ],
-    arrows: [
-      [130, 416, 174, 416], [216, 416, 260, 416], // glmS -> glmM -> glmU
-      [130, 476, 182, 490], [130, 514, 182, 498], // murA/Z -> murB
-      [224, 494, 272, 494], [314, 494, 362, 494], [404, 494, 452, 494], [494, 494, 542, 494], // murB..murF
-      [384, 452, 384, 478], // murI -> murD
-      [734, 494, 682, 494], [638, 494, 586, 494], // alr -> ddl -> murF
-      [264, 276, 322, 304], // mraY -> murG
-      [368, 310, 420, 312], [466, 312, 496, 312], // murG -> murT -> gatD
-      [368, 316, 420, 360], [466, 362, 496, 362], // murG -> murM -> murN
-      [542, 312, 622, 278], // Lipid II -> murJ
-      [883, 370, 850, 286], // uppS -> uppP
-      [950, 246, 988, 246], // uppP/pgpB -> uptA/popT
-    ],
-    notes: [
-      { x: 196, y: 392, text: 'UDP-GlcNAc PATHWAY' },
-      { x: 430, y: 534, text: 'SOLUBLE MUR CASCADE (UDP-MurNAc-PENTAPEPTIDE)' },
-      { x: 965, y: 422, text: 'UND-P CARRIER CYCLE' },
-    ],
+    arrows: [],
+    notes: [],
   },
 
   {
@@ -212,58 +294,58 @@ const PROCESS_VIEWS = [
     ],
     halos: [],
     nodes: [
-      // Membrane-spanning — Left: Teichoic acid & Dlt (ALL 10 physically span y = 228..268!)
-      { gene: 'licB',    x: 80,  y: 246, shape: 'multiTM',    zone: 'Choline uptake permease', group: 'teichoic_acid' },
-      { gene: 'spr1655', x: 142, y: 254, shape: 'bitopicBot', zone: 'Initiating AATGal-1-P transferase', group: 'teichoic_acid' },
-      { gene: 'tarP',    x: 208, y: 246, shape: 'multiTM',    zone: 'TA repeating-unit polymerase (12-TM)', group: 'teichoic_acid' },
-      { gene: 'tarQ',    x: 258, y: 224, shape: 'bitopicTop', zone: 'TA polymerase partner (2-TM)', group: 'teichoic_acid' },
-      { gene: 'tacF',    x: 314, y: 246, shape: 'seds',       zone: 'Teichoic acid flippase (14-TM)', group: 'teichoic_acid' },
-      { gene: 'tacL',    x: 376, y: 246, shape: 'multiTM',    zone: 'LTA glycolipid ligase', group: 'teichoic_acid' },
-      { gene: 'lytR',    x: 430, y: 224, shape: 'bitopicTop', zone: 'Primary LCP WTA/CPS ligase', group: 'teichoic_acid' },
-      { gene: 'psr',     x: 482, y: 224, shape: 'bitopicTop', zone: 'Redundant LCP wall ligase', group: 'teichoic_acid' },
-      { gene: 'dltB',    x: 540, y: 246, shape: 'multiTM',    zone: 'Teichoic acid D-alanylation (MBOAT)', group: 'PG_modification' },
-      { gene: 'dltD',    x: 598, y: 224, shape: 'bitopicTop', zone: 'Extracytoplasmic D-alanyltransferase', group: 'PG_modification' },
-      // Membrane-spanning — Right: Serotype 2 Capsule cps2 (ALL 5 physically span y = 228..268!)
-      { gene: 'cps2E',   x: 738, y: 246, shape: 'multiTM4',   zone: 'Capsule initiating transferase (WchA)', group: 'capsule' },
-      { gene: 'cps2J',   x: 824, y: 246, shape: 'seds',       zone: 'Capsule Wzx flippase (14-TM)', group: 'capsule' },
-      { gene: 'cps2H',   x: 910, y: 246, shape: 'multiTM',    zone: 'Capsule Wzy polymerase', group: 'capsule' },
-      { gene: 'cps2C',   x: 996, y: 244, shape: 'bitopic',    zone: 'Capsule PCP-2B co-polymerase', group: 'capsule' },
-      { gene: 'cps2A',   x: 1082, y: 224, shape: 'bitopicTop', zone: 'Capsule LCP ligase', group: 'capsule' },
+      // Membrane-spanning — Left: Teichoic acid & Dlt (ALL 10 physically span y = 220..262!)
+      { gene: 'licB',    x: 76,  y: 241, shape: 'multiTM',    zone: 'Choline uptake permease', group: 'teichoic_acid' },
+      { gene: 'spr1655', x: 140, y: 248, shape: 'bitopicBot', zone: 'Initiating AATGal-1-P transferase', group: 'teichoic_acid' },
+      { gene: 'tarP',    x: 206, y: 241, shape: 'multiTM',    zone: 'TA repeating-unit polymerase (12-TM)', group: 'teichoic_acid' },
+      { gene: 'tarQ',    x: 260, y: 218, shape: 'bitopicTop', zone: 'TA polymerase partner (2-TM)', group: 'teichoic_acid' },
+      { gene: 'tacF',    x: 318, y: 241, shape: 'seds',       zone: 'Teichoic acid flippase (14-TM)', group: 'teichoic_acid' },
+      { gene: 'tacL',    x: 382, y: 241, shape: 'multiTM',    zone: 'LTA glycolipid ligase', group: 'teichoic_acid' },
+      { gene: 'lytR',    x: 438, y: 218, shape: 'bitopicTop', zone: 'Primary LCP WTA/CPS ligase', group: 'teichoic_acid' },
+      { gene: 'psr',     x: 492, y: 218, shape: 'bitopicTop', zone: 'Redundant LCP wall ligase', group: 'teichoic_acid' },
+      { gene: 'dltB',    x: 550, y: 241, shape: 'multiTM',    zone: 'Teichoic acid D-alanylation (MBOAT)', group: 'PG_modification' },
+      { gene: 'dltD',    x: 608, y: 218, shape: 'bitopicTop', zone: 'Extracytoplasmic D-alanyltransferase', group: 'PG_modification' },
+      // Membrane-spanning — Right: Serotype 2 Capsule cps2 (ALL 5 physically span y = 220..262!)
+      { gene: 'cps2E',   x: 738, y: 241, shape: 'multiTM4',   zone: 'Capsule initiating transferase (WchA)', group: 'capsule' },
+      { gene: 'cps2J',   x: 824, y: 241, shape: 'seds',       zone: 'Capsule Wzx flippase (14-TM)', group: 'capsule' },
+      { gene: 'cps2H',   x: 910, y: 241, shape: 'multiTM',    zone: 'Capsule Wzy polymerase', group: 'capsule' },
+      { gene: 'cps2C',   x: 996, y: 238, shape: 'bitopic',    zone: 'Capsule PCP-2B co-polymerase', group: 'capsule' },
+      { gene: 'cps2A',   x: 1086, y: 218, shape: 'bitopicTop', zone: 'Capsule LCP ligase', group: 'capsule' },
       // Cytoplasm — Left: LTA glycolipid anchors, Choline, Ribitol-P & DltA/C
-      { gene: 'lafA',    x: 328, y: 336, shape: 'enzyme',     zone: 'Glc-DAG synthase (LTA anchor)', group: 'teichoic_acid' },
-      { gene: 'cpoA',    x: 410, y: 336, shape: 'enzyme',     zone: 'Gal-Glc-DAG synthase', group: 'teichoic_acid' },
-      { gene: 'licA',    x: 98,  y: 404, shape: 'enzyme',     zone: 'Choline kinase', group: 'teichoic_acid' },
-      { gene: 'licC',    x: 184, y: 404, shape: 'enzyme',     zone: 'CDP-choline cytidylyltransferase', group: 'teichoic_acid' },
-      { gene: 'licD1',   x: 270, y: 404, shape: 'enzyme',     zone: 'TA phosphocholine transferase 1', group: 'teichoic_acid' },
-      { gene: 'licD2',   x: 356, y: 404, shape: 'enzyme',     zone: 'TA phosphocholine transferase 2', group: 'teichoic_acid' },
-      { gene: 'tarJ',    x: 142, y: 482, shape: 'enzyme',     zone: 'Ribulose-5-P reductase', group: 'teichoic_acid' },
-      { gene: 'tarI',    x: 232, y: 482, shape: 'enzyme',     zone: 'CDP-ribitol cytidylyltransferase', group: 'teichoic_acid' },
-      { gene: 'dltA',    x: 510, y: 404, shape: 'glob',       zone: 'D-Ala adenylation ligase', group: 'PG_modification' },
-      { gene: 'dltC',    x: 584, y: 404, shape: 'globSm',     zone: 'D-alanyl carrier protein', group: 'PG_modification' },
+      { gene: 'lafA',    x: 326, y: 336, shape: 'enzyme',     zone: 'Glc-DAG synthase (LTA anchor)', group: 'teichoic_acid' },
+      { gene: 'cpoA',    x: 414, y: 336, shape: 'enzyme',     zone: 'Gal-Glc-DAG synthase', group: 'teichoic_acid' },
+      { gene: 'licA',    x: 96,  y: 412, shape: 'enzyme',     zone: 'Choline kinase', group: 'teichoic_acid' },
+      { gene: 'licC',    x: 186, y: 412, shape: 'enzyme',     zone: 'CDP-choline cytidylyltransferase', group: 'teichoic_acid' },
+      { gene: 'licD1',   x: 276, y: 412, shape: 'enzyme',     zone: 'TA phosphocholine transferase 1', group: 'teichoic_acid' },
+      { gene: 'licD2',   x: 366, y: 412, shape: 'enzyme',     zone: 'TA phosphocholine transferase 2', group: 'teichoic_acid' },
+      { gene: 'tarJ',    x: 142, y: 492, shape: 'enzyme',     zone: 'Ribulose-5-P reductase', group: 'teichoic_acid' },
+      { gene: 'tarI',    x: 236, y: 492, shape: 'enzyme',     zone: 'CDP-ribitol cytidylyltransferase', group: 'teichoic_acid' },
+      { gene: 'dltA',    x: 514, y: 412, shape: 'glob',       zone: 'D-Ala adenylation ligase', group: 'PG_modification' },
+      { gene: 'dltC',    x: 590, y: 412, shape: 'globSm',     zone: 'D-alanyl carrier protein', group: 'PG_modification' },
       // Cytoplasm — Right: Capsule hexasaccharide glycosyltransferases & CpsBCD hub
       { gene: 'cps2T',   x: 738, y: 344, shape: 'enzyme',     zone: 'β1→4 rhamnosyltransferase (WchF)', group: 'capsule' },
-      { gene: 'cps2F',   x: 816, y: 344, shape: 'enzyme',     zone: 'Bifunctional α1→3 rhamnosyltransferase', group: 'capsule' },
-      { gene: 'cps2G',   x: 816, y: 406, shape: 'enzyme',     zone: 'α1→2 branch glucosyltransferase', group: 'capsule' },
-      { gene: 'cps2I',   x: 896, y: 406, shape: 'enzyme',     zone: 'α1→6 glucuronosyltransferase', group: 'capsule' },
-      { gene: 'cps2D',   x: 996, y: 344, shape: 'glob',       zone: 'Capsule BY-kinase (activated by Cps2C)', group: 'capsule' },
-      { gene: 'cps2B',   x: 1082, y: 344, shape: 'glob',      zone: 'Capsule PHP tyrosine phosphatase', group: 'capsule' },
+      { gene: 'cps2F',   x: 822, y: 344, shape: 'enzyme',     zone: 'Bifunctional α1→3 rhamnosyltransferase', group: 'capsule' },
+      { gene: 'cps2G',   x: 822, y: 412, shape: 'enzyme',     zone: 'α1→2 branch glucosyltransferase', group: 'capsule' },
+      { gene: 'cps2I',   x: 906, y: 412, shape: 'enzyme',     zone: 'α1→6 glucuronosyltransferase', group: 'capsule' },
+      { gene: 'cps2D',   x: 996, y: 348, shape: 'glob',       zone: 'Capsule BY-kinase (activated by Cps2C)', group: 'capsule' },
+      { gene: 'cps2B',   x: 1086, y: 348, shape: 'glob',      zone: 'Capsule PHP tyrosine phosphatase', group: 'capsule' },
     ],
     arrows: [
-      [84, 286, 94, 388], // licB -> licA
-      [122, 404, 160, 404], [208, 404, 246, 404], [294, 404, 332, 404], // licA -> licC -> licD1 -> licD2
-      [166, 482, 208, 482], // tarJ -> tarI
-      [352, 336, 386, 336], [340, 322, 366, 286], // lafA -> cpoA & lafA -> tacL
-      [526, 404, 566, 404], [568, 388, 544, 286], // dltA -> dltC -> dltB
-      [738, 286, 738, 328], [762, 344, 792, 344], [816, 358, 816, 390], [840, 406, 872, 406], // cps2E -> T -> F -> G -> I
-      [884, 392, 834, 288], [850, 246, 886, 246], // repeat unit -> cps2J -> cps2H
-      [996, 286, 996, 326], [1064, 344, 1014, 344], // cps2C -> cps2D <- cps2B
+      [80, 286, 92, 394], // licB -> licA
+      [126, 412, 154, 412], [216, 412, 244, 412], [306, 412, 334, 412], // licA -> licC -> licD1 -> licD2
+      [172, 492, 204, 492], // tarJ -> tarI
+      [356, 336, 382, 336], [342, 320, 370, 286], // lafA -> cpoA & lafA -> tacL
+      [532, 412, 572, 412], [574, 396, 554, 286], // dltA -> dltC -> dltB
+      [738, 286, 738, 326], [768, 344, 790, 344], [822, 360, 822, 394], [852, 412, 874, 412], // cps2E -> T -> F -> G -> I
+      [892, 396, 834, 286], [852, 241, 884, 241], // repeat unit -> cps2J -> cps2H
+      [996, 286, 996, 328], [1066, 348, 1016, 348], // cps2C -> cps2D <- cps2B
     ],
     notes: [
-      { x: 227, y: 440, text: 'CHOLINE ACTIVATION & TA DECORATION (Lic)' },
-      { x: 187, y: 518, text: 'CDP-RIBITOL SYNTHESIS (Tar)' },
-      { x: 547, y: 444, text: 'D-ALANYLATION (Dlt)' },
-      { x: 816, y: 448, text: 'CPS2 HEXASACCHARIDE ASSEMBLY' },
-      { x: 1039, y: 396, text: 'CpsBCD TYROSINE-KINASE HUB' },
+      { x: 230, y: 452, text: 'CHOLINE ACTIVATION & TA DECORATION (Lic)' },
+      { x: 189, y: 532, text: 'CDP-RIBITOL SYNTHESIS (Tar)' },
+      { x: 552, y: 456, text: 'D-ALANYLATION (Dlt)' },
+      { x: 822, y: 456, text: 'CPS2 HEXASACCHARIDE ASSEMBLY' },
+      { x: 1041, y: 404, text: 'CpsBCD TYROSINE-KINASE HUB' },
     ],
   },
 ];
@@ -279,190 +361,190 @@ function drawShape(g, shape, col) {
   const f = col.fill, s = col.stroke, lt = col.light;
   switch (shape) {
     case 'seds': {
-      for (let i = -16; i <= 16; i += 8) {
-        el('rect', { x: i - 3.2, y: -22, width: 6.4, height: 44, rx: 3.2, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
+      for (let i = -18; i <= 18; i += 9) {
+        el('rect', { x: i - 3.6, y: -24, width: 7.2, height: 48, rx: 3.6, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
       }
-      el('path', { d: 'M-14,-22 Q0,-32 14,-22', fill: 'none', stroke: s, 'stroke-width': 2 }, g);
+      el('path', { d: 'M-16,-24 Q0,-36 16,-24', fill: 'none', stroke: s, 'stroke-width': 2.2 }, g);
       break;
     }
     case 'multiTM': {
-      for (let i = -14; i <= 14; i += 7) {
-        el('rect', { x: i - 2.8, y: -19, width: 5.6, height: 38, rx: 2.8, fill: f, stroke: s, 'stroke-width': 1.1 }, g);
+      for (let i = -16; i <= 16; i += 8) {
+        el('rect', { x: i - 3.2, y: -22, width: 6.4, height: 44, rx: 3.2, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
       }
       break;
     }
     case 'multiTM4': {
-      for (let i = -9; i <= 9; i += 6) {
-        el('rect', { x: i - 2.4, y: -17, width: 4.8, height: 34, rx: 2.4, fill: f, stroke: s, 'stroke-width': 1.1 }, g);
+      for (let i = -10.5; i <= 10.5; i += 7) {
+        el('rect', { x: i - 2.8, y: -20, width: 5.6, height: 40, rx: 2.8, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
       }
       break;
     }
     case 'bpbp': {
-      el('rect', { x: -3, y: 12, width: 6, height: 46, rx: 3, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
-      el('path', { d: 'M-11,14 L-9,-14 Q-15,-28 0,-32 Q15,-28 11,-14 L9,14 Z', fill: f, stroke: s, 'stroke-width': 1.3 }, g);
-      el('circle', { cx: 0, cy: -18, r: 5, fill: lt, stroke: s, 'stroke-width': 1 }, g);
+      el('rect', { x: -3.5, y: 12, width: 7, height: 50, rx: 3.5, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
+      el('path', { d: 'M-13,14 L-11,-16 Q-17,-32 0,-36 Q17,-32 13,-16 L11,14 Z', fill: f, stroke: s, 'stroke-width': 1.4 }, g);
+      el('circle', { cx: 0, cy: -20, r: 6, fill: lt, stroke: s, 'stroke-width': 1.1 }, g);
       break;
     }
     case 'bpbpPasta': {
-      el('rect', { x: -3, y: 14, width: 6, height: 46, rx: 3, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
-      el('path', { d: 'M-11,16 L-10,-12 Q-14,-26 0,-30 Q14,-26 10,-12 L9,16 Z', fill: f, stroke: s, 'stroke-width': 1.3 }, g);
-      el('ellipse', { cx: 11, cy: -34, rx: 6, ry: 4.5, fill: lt, stroke: s, 'stroke-width': 1.2 }, g);
-      el('ellipse', { cx: 14, cy: -44, rx: 5.5, ry: 4, fill: lt, stroke: s, 'stroke-width': 1.2 }, g);
+      el('rect', { x: -3.5, y: 14, width: 7, height: 50, rx: 3.5, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
+      el('path', { d: 'M-13,16 L-12,-14 Q-16,-30 0,-34 Q16,-30 12,-14 L11,16 Z', fill: f, stroke: s, 'stroke-width': 1.4 }, g);
+      el('ellipse', { cx: 13, cy: -38, rx: 7, ry: 5, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
+      el('ellipse', { cx: 16, cy: -49, rx: 6.5, ry: 4.5, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
       break;
     }
     case 'apbp': {
-      el('rect', { x: -3, y: 16, width: 6, height: 42, rx: 3, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
-      el('ellipse', { cx: 0, cy: 6, rx: 13, ry: 10, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
-      el('path', { d: 'M-13,-2 Q-16,-28 0,-32 Q16,-28 13,-2 Z', fill: f, stroke: s, 'stroke-width': 1.3 }, g);
+      el('rect', { x: -3.5, y: 16, width: 7, height: 46, rx: 3.5, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
+      el('ellipse', { cx: 0, cy: 6, rx: 15, ry: 11, fill: lt, stroke: s, 'stroke-width': 1.4 }, g);
+      el('path', { d: 'M-15,-2 Q-18,-31 0,-36 Q18,-31 15,-2 Z', fill: f, stroke: s, 'stroke-width': 1.4 }, g);
       break;
     }
     case 'stalk': {
-      el('rect', { x: -2.5, y: 14, width: 5, height: 42, rx: 2.5, fill: f, stroke: s, 'stroke-width': 1.1 }, g);
-      el('rect', { x: -7, y: -26, width: 14, height: 42, rx: 7, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
-      el('line', { x1: -5, y1: -10, x2: 5, y2: -10, stroke: s, 'stroke-width': 1 }, g);
-      el('line', { x1: -5, y1: 2, x2: 5, y2: 2, stroke: s, 'stroke-width': 1 }, g);
+      el('rect', { x: -3, y: 14, width: 6, height: 46, rx: 3, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
+      el('rect', { x: -8, y: -30, width: 16, height: 46, rx: 8, fill: lt, stroke: s, 'stroke-width': 1.4 }, g);
+      el('line', { x1: -6, y1: -12, x2: 6, y2: -12, stroke: s, 'stroke-width': 1.1 }, g);
+      el('line', { x1: -6, y1: 2, x2: 6, y2: 2, stroke: s, 'stroke-width': 1.1 }, g);
       break;
     }
     case 'bitopic': {
-      el('rect', { x: -3, y: -16, width: 6, height: 34, rx: 3, fill: f, stroke: s, 'stroke-width': 1.1 }, g);
-      el('circle', { cx: 0, cy: -22, r: 9, fill: lt, stroke: s, 'stroke-width': 1.2 }, g);
-      el('circle', { cx: 0, cy: 24, r: 8.5, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
+      el('rect', { x: -3.5, y: -18, width: 7, height: 38, rx: 3.5, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
+      el('circle', { cx: 0, cy: -25, r: 10.5, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
+      el('circle', { cx: 0, cy: 27, r: 10, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
       break;
     }
     case 'bitopicTop': {
-      el('rect', { x: -2.8, y: 0, width: 5.6, height: 38, rx: 2.8, fill: f, stroke: s, 'stroke-width': 1.1 }, g);
-      el('ellipse', { cx: 0, cy: -14, rx: 11, ry: 14, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
+      el('rect', { x: -3.2, y: 0, width: 6.4, height: 42, rx: 3.2, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
+      el('ellipse', { cx: 0, cy: -16, rx: 13, ry: 16, fill: f, stroke: s, 'stroke-width': 1.4 }, g);
       break;
     }
     case 'bitopicBot': {
-      el('rect', { x: -2.8, y: -24, width: 5.6, height: 34, rx: 2.8, fill: f, stroke: s, 'stroke-width': 1.1 }, g);
-      el('ellipse', { cx: 0, cy: 20, rx: 11, ry: 12, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
+      el('rect', { x: -3.2, y: -26, width: 6.4, height: 38, rx: 3.2, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
+      el('ellipse', { cx: 0, cy: 22, rx: 13, ry: 14, fill: f, stroke: s, 'stroke-width': 1.4 }, g);
       break;
     }
     case 'bitopicSm': {
-      el('rect', { x: -2.6, y: -6, width: 5.2, height: 40, rx: 2.6, fill: f, stroke: s, 'stroke-width': 1.1 }, g);
-      el('ellipse', { cx: 0, cy: -14, rx: 7.5, ry: 11, fill: lt, stroke: s, 'stroke-width': 1.2 }, g);
+      el('rect', { x: -3, y: -6, width: 6, height: 44, rx: 3, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
+      el('ellipse', { cx: 0, cy: -16, rx: 9, ry: 13, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
       break;
     }
     case 'lyaseTM': {
-      el('rect', { x: -2.6, y: 8, width: 5.2, height: 42, rx: 2.6, fill: f, stroke: s, 'stroke-width': 1.1 }, g);
-      el('path', { d: 'M-11,-2 A12,12 0 1,1 11,-2 L6,10 L-6,10 Z', fill: f, stroke: s, 'stroke-width': 1.2 }, g);
+      el('rect', { x: -3, y: 8, width: 6, height: 46, rx: 3, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
+      el('path', { d: 'M-13,-2 A14,14 0 1,1 13,-2 L7,12 L-7,12 Z', fill: f, stroke: s, 'stroke-width': 1.3 }, g);
       break;
     }
     case 'ftsX': {
-      el('rect', { x: -13, y: -12, width: 9, height: 36, rx: 4, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
-      el('rect', { x: 4, y: -12, width: 9, height: 36, rx: 4, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
-      el('path', { d: 'M-9,-12 Q0,-30 9,-12', fill: lt, stroke: s, 'stroke-width': 1.4 }, g);
+      el('rect', { x: -15, y: -14, width: 10.5, height: 40, rx: 4.5, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
+      el('rect', { x: 4.5, y: -14, width: 10.5, height: 40, rx: 4.5, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
+      el('path', { d: 'M-10,-14 Q0,-34 10,-14', fill: lt, stroke: s, 'stroke-width': 1.5 }, g);
       break;
     }
     case 'atpase': {
-      el('rect', { x: -15, y: -8, width: 13, height: 16, rx: 5, fill: lt, stroke: s, 'stroke-width': 1.2 }, g);
-      el('rect', { x: 2, y: -8, width: 13, height: 16, rx: 5, fill: lt, stroke: s, 'stroke-width': 1.2 }, g);
+      el('rect', { x: -18, y: -10, width: 15.5, height: 19, rx: 6, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
+      el('rect', { x: 2.5, y: -10, width: 15.5, height: 19, rx: 6, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
       break;
     }
     case 'pcsB': {
-      el('path', { d: 'M-10,24 L-3,-8 L3,-8 L10,24', fill: 'none', stroke: s, 'stroke-width': 3, 'stroke-linecap': 'round' }, g);
-      el('circle', { cx: 0, cy: -16, r: 12, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
-      el('path', { d: 'M-5,-20 L5,-12 M5,-20 L-5,-12', stroke: lt, 'stroke-width': 1.6 }, g);
+      el('path', { d: 'M-12,26 L-4,-10 L4,-10 L12,26', fill: 'none', stroke: s, 'stroke-width': 3.4, 'stroke-linecap': 'round' }, g);
+      el('circle', { cx: 0, cy: -18, r: 14, fill: f, stroke: s, 'stroke-width': 1.4 }, g);
+      el('path', { d: 'M-6,-22 L6,-14 M6,-22 L-6,-14', stroke: lt, 'stroke-width': 1.8 }, g);
       break;
     }
     case 'stkP': {
-      el('rect', { x: -2.5, y: 24, width: 5, height: 42, rx: 2.5, fill: f, stroke: s, 'stroke-width': 1.1 }, g);
-      el('circle', { cx: 0, cy: 76, r: 12, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
+      el('rect', { x: -3, y: 24, width: 6, height: 46, rx: 3, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
+      el('circle', { cx: 0, cy: 82, r: 14, fill: f, stroke: s, 'stroke-width': 1.4 }, g);
       for (let i = 0; i < 4; i++) {
-        el('ellipse', { cx: 0, cy: 14 - i * 13, rx: 8.5, ry: 5.5, fill: lt, stroke: s, 'stroke-width': 1.2 }, g);
+        el('ellipse', { cx: 0, cy: 14 - i * 14, rx: 10, ry: 6.2, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
       }
       break;
     }
     case 'mapZ': {
-      el('rect', { x: -2.5, y: -58, width: 5, height: 48, rx: 2.5, fill: f, stroke: s, 'stroke-width': 1.1 }, g);
-      el('ellipse', { cx: 0, cy: -68, rx: 9, ry: 7, fill: lt, stroke: s, 'stroke-width': 1.2 }, g);
-      el('ellipse', { cx: 0, cy: -84, rx: 8, ry: 6, fill: lt, stroke: s, 'stroke-width': 1.2 }, g);
-      el('path', { d: 'M0,-10 C0,8 14,14 14,24', fill: 'none', stroke: s, 'stroke-width': 2.2 }, g);
-      el('circle', { cx: 14, cy: 26, r: 6, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
+      el('rect', { x: -3, y: -64, width: 6, height: 52, rx: 3, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
+      el('ellipse', { cx: 0, cy: -76, rx: 11, ry: 8, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
+      el('ellipse', { cx: 0, cy: -94, rx: 9.5, ry: 7, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
+      el('path', { d: 'M0,-12 C0,8 16,16 16,28', fill: 'none', stroke: s, 'stroke-width': 2.5 }, g);
+      el('circle', { cx: 16, cy: 30, r: 7.5, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
       break;
     }
     case 'ftsK': {
-      el('rect', { x: -8, y: -64, width: 16, height: 34, rx: 5, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
-      el('line', { x1: 0, y1: -30, x2: 0, y2: -6, stroke: s, 'stroke-width': 2, 'stroke-dasharray': '3,2' }, g);
-      el('circle', { cx: 0, cy: 10, r: 15, fill: lt, stroke: s, 'stroke-width': 2 }, g);
-      el('circle', { cx: 0, cy: 10, r: 6, fill: '#faf7f2', stroke: s, 'stroke-width': 1.2 }, g);
+      el('rect', { x: -10, y: -70, width: 20, height: 38, rx: 6, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
+      el('line', { x1: 0, y1: -32, x2: 0, y2: -6, stroke: s, 'stroke-width': 2.2, 'stroke-dasharray': '3,2' }, g);
+      el('circle', { cx: 0, cy: 12, r: 18, fill: lt, stroke: s, 'stroke-width': 2.2 }, g);
+      el('circle', { cx: 0, cy: 12, r: 7, fill: '#faf7f2', stroke: s, 'stroke-width': 1.3 }, g);
       break;
     }
     case 'ezrA': {
-      el('rect', { x: -2.5, y: -66, width: 5, height: 36, rx: 2.5, fill: f, stroke: s, 'stroke-width': 1.1 }, g);
-      el('path', { d: 'M0,-30 Q18,-10 10,16', fill: 'none', stroke: f, 'stroke-width': 6, 'stroke-linecap': 'round' }, g);
-      el('path', { d: 'M0,-30 Q18,-10 10,16', fill: 'none', stroke: s, 'stroke-width': 1.4, 'stroke-linecap': 'round' }, g);
+      el('rect', { x: -3, y: -72, width: 6, height: 40, rx: 3, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
+      el('path', { d: 'M0,-32 Q22,-10 12,20', fill: 'none', stroke: f, 'stroke-width': 7.2, 'stroke-linecap': 'round' }, g);
+      el('path', { d: 'M0,-32 Q22,-10 12,20', fill: 'none', stroke: s, 'stroke-width': 1.5, 'stroke-linecap': 'round' }, g);
       break;
     }
     case 'ftsA': {
-      el('path', { d: 'M-13,-8 Q-15,12 0,12 Q15,12 13,-8 Q7,-14 0,-6 Q-7,-14 -13,-8 Z', fill: f, stroke: s, 'stroke-width': 1.2 }, g);
+      el('path', { d: 'M-16,-10 Q-18,14 0,14 Q18,14 16,-10 Q8,-17 0,-7 Q-8,-17 -16,-10 Z', fill: f, stroke: s, 'stroke-width': 1.4 }, g);
       break;
     }
     case 'sepF': {
-      el('path', { d: 'M-14,-4 Q0,14 14,-4 Q0,4 -14,-4 Z', fill: lt, stroke: s, 'stroke-width': 1.4 }, g);
+      el('path', { d: 'M-17,-5 Q0,17 17,-5 Q0,5 -17,-5 Z', fill: lt, stroke: s, 'stroke-width': 1.5 }, g);
       break;
     }
     case 'ftsZ': {
-      for (let i = -30; i <= 30; i += 15) {
+      for (let i = -36; i <= 36; i += 18) {
         const dy = Math.round(Math.abs(i) * 0.12);
-        el('circle', { cx: i, cy: dy, r: 9.5, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
-        el('circle', { cx: i - 2.5, cy: dy - 2.5, r: 2.5, fill: lt, opacity: 0.7 }, g);
+        el('circle', { cx: i, cy: dy, r: 11.5, fill: f, stroke: s, 'stroke-width': 1.4 }, g);
+        el('circle', { cx: i - 3, cy: dy - 3, r: 3, fill: lt, opacity: 0.72 }, g);
       }
       break;
     }
     case 'zapA': {
-      el('rect', { x: -11, y: -4, width: 22, height: 8, rx: 4, fill: lt, stroke: s, 'stroke-width': 1.2, transform: 'rotate(24)' }, g);
-      el('rect', { x: -11, y: -4, width: 22, height: 8, rx: 4, fill: lt, stroke: s, 'stroke-width': 1.2, transform: 'rotate(-24)' }, g);
+      el('rect', { x: -13, y: -5, width: 26, height: 10, rx: 5, fill: lt, stroke: s, 'stroke-width': 1.3, transform: 'rotate(24)' }, g);
+      el('rect', { x: -13, y: -5, width: 26, height: 10, rx: 5, fill: lt, stroke: s, 'stroke-width': 1.3, transform: 'rotate(-24)' }, g);
       break;
     }
     case 'hexamer': {
       const pts = [];
       for (let i = 0; i < 6; i++) {
         const a = (Math.PI / 3) * i - Math.PI / 6;
-        pts.push(`${(Math.cos(a) * 14).toFixed(1)},${(Math.sin(a) * 14).toFixed(1)}`);
+        pts.push(`${(Math.cos(a) * 17).toFixed(1)},${(Math.sin(a) * 17).toFixed(1)}`);
       }
-      el('polygon', { points: pts.join(' '), fill: f, stroke: s, 'stroke-width': 1.4 }, g);
-      el('circle', { cx: 0, cy: 0, r: 5, fill: lt, stroke: s, 'stroke-width': 1 }, g);
+      el('polygon', { points: pts.join(' '), fill: f, stroke: s, 'stroke-width': 1.5 }, g);
+      el('circle', { cx: 0, cy: 0, r: 6, fill: lt, stroke: s, 'stroke-width': 1.1 }, g);
       break;
     }
     case 'coiled': {
-      el('rect', { x: -18, y: -5, width: 36, height: 10, rx: 5, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
-      el('circle', { cx: -16, cy: 0, r: 6.5, fill: lt, stroke: s, 'stroke-width': 1.2 }, g);
-      el('circle', { cx: 16, cy: 0, r: 6.5, fill: lt, stroke: s, 'stroke-width': 1.2 }, g);
+      el('rect', { x: -22, y: -6, width: 44, height: 12, rx: 6, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
+      el('circle', { cx: -20, cy: 0, r: 8, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
+      el('circle', { cx: 20, cy: 0, r: 8, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
       break;
     }
     case 'khp': {
-      el('rect', { x: -12, y: -9, width: 24, height: 18, rx: 9, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
-      el('path', { d: 'M-6,0 Q0,-6 6,0', fill: 'none', stroke: s, 'stroke-width': 1.3 }, g);
+      el('rect', { x: -15, y: -11, width: 30, height: 22, rx: 11, fill: lt, stroke: s, 'stroke-width': 1.4 }, g);
+      el('path', { d: 'M-7,0 Q0,-7 7,0', fill: 'none', stroke: s, 'stroke-width': 1.5 }, g);
       break;
     }
     case 'scissor': {
-      el('path', { d: 'M0,0 L12,-8 A14,14 0 1,0 12,8 Z', fill: f, stroke: s, 'stroke-width': 1.3 }, g);
+      el('path', { d: 'M0,0 L14,-10 A16,16 0 1,0 14,10 Z', fill: f, stroke: s, 'stroke-width': 1.4 }, g);
       break;
     }
     case 'cbp': {
-      el('circle', { cx: 0, cy: -8, r: 10, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
-      el('rect', { x: -7, y: 2, width: 14, height: 5, rx: 2, fill: lt, stroke: s, 'stroke-width': 1.1 }, g);
-      el('rect', { x: -7, y: 8, width: 14, height: 5, rx: 2, fill: lt, stroke: s, 'stroke-width': 1.1 }, g);
+      el('circle', { cx: 0, cy: -10, r: 12, fill: f, stroke: s, 'stroke-width': 1.4 }, g);
+      el('rect', { x: -8.5, y: 2, width: 17, height: 6, rx: 2.5, fill: lt, stroke: s, 'stroke-width': 1.2 }, g);
+      el('rect', { x: -8.5, y: 9.5, width: 17, height: 6, rx: 2.5, fill: lt, stroke: s, 'stroke-width': 1.2 }, g);
       break;
     }
     case 'periphMem': {
-      el('ellipse', { cx: -7, cy: 0, rx: 10, ry: 9, fill: f, stroke: s, 'stroke-width': 1.2 }, g);
-      el('ellipse', { cx: 7, cy: 0, rx: 10, ry: 9, fill: lt, stroke: s, 'stroke-width': 1.2 }, g);
+      el('ellipse', { cx: -8, cy: 0, rx: 12, ry: 10.5, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
+      el('ellipse', { cx: 8, cy: 0, rx: 12, ry: 10.5, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
       break;
     }
     case 'enzyme': {
-      el('rect', { x: -22, y: -12, width: 44, height: 24, rx: 12, fill: lt, stroke: s, 'stroke-width': 1.4 }, g);
+      el('rect', { x: -27, y: -13.5, width: 54, height: 27, rx: 13.5, fill: lt, stroke: s, 'stroke-width': 1.5 }, g);
       break;
     }
     case 'globSm': {
-      el('circle', { cx: 0, cy: 0, r: 10.5, fill: lt, stroke: s, 'stroke-width': 1.3 }, g);
+      el('circle', { cx: 0, cy: 0, r: 12.5, fill: lt, stroke: s, 'stroke-width': 1.4 }, g);
       break;
     }
     case 'glob':
     default: {
-      el('circle', { cx: 0, cy: 0, r: 12.5, fill: f, stroke: s, 'stroke-width': 1.3 }, g);
+      el('circle', { cx: 0, cy: 0, r: 15, fill: f, stroke: s, 'stroke-width': 1.4 }, g);
       break;
     }
   }
@@ -470,23 +552,23 @@ function drawShape(g, shape, col) {
 
 function labelOffsetY(shape) {
   switch (shape) {
-    case 'bpbp': case 'bpbpPasta': case 'apbp': case 'stalk': return -42;
-    case 'stkP': return -36;
-    case 'mapZ': return -102;
-    case 'pcsB': return -34;
-    case 'lyaseTM': case 'bitopicTop': return -34;
-    case 'bitopicSm': return -32;
-    case 'bitopic': return -36;
-    case 'bitopicBot': return 42;
-    case 'ftsK': return 34;
-    case 'ezrA': return 28;
-    case 'ftsX': return -28;
-    case 'atpase': return 20;
-    case 'ftsZ': return 24;
-    case 'seds': case 'multiTM': case 'multiTM4': return 32;
-    case 'cbp': return -24;
+    case 'bpbp': case 'bpbpPasta': case 'apbp': case 'stalk': return -46;
+    case 'stkP': return -42;
+    case 'mapZ': return -110;
+    case 'pcsB': return -38;
+    case 'lyaseTM': case 'bitopicTop': return -38;
+    case 'bitopicSm': return -36;
+    case 'bitopic': return -41;
+    case 'bitopicBot': return 48;
+    case 'ftsK': return 42;
+    case 'ezrA': return 34;
+    case 'ftsX': return -34;
+    case 'atpase': return 24;
+    case 'ftsZ': return 28;
+    case 'seds': case 'multiTM': case 'multiTM4': return 36;
+    case 'cbp': return -28;
     case 'enzyme': return 4;
-    default: return 24;
+    default: return 28;
   }
 }
 
@@ -530,7 +612,7 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
       </div>
 
       <div class="map-canvas-wrap">
-        <svg id="envelope-svg" viewBox="0 0 1180 556" role="img" aria-label="Interactive cell envelope process map"></svg>
+        <svg id="envelope-svg" viewBox="0 0 1180 612" role="img" aria-label="Interactive cell envelope process map"></svg>
         <div class="map-tooltip" id="map-tooltip" hidden></div>
       </div>
 
@@ -619,7 +701,7 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
     el('stop', { offset: '100%', 'stop-color': '#ebd9b5', 'stop-opacity': '0.58' }, pgGrad);
 
     const cytoGrad = el('linearGradient', { id: 'cytoGrad', x1: '0', y1: '0', x2: '0', y2: '1' }, defs);
-    el('stop', { offset: '0%', 'stop-color': '#eef3f8', 'stop-opacity': '0.8' }, cytoGrad);
+    el('stop', { offset: '0%', 'stop-color': '#eef3f8', 'stop-opacity': '0.82' }, cytoGrad);
     el('stop', { offset: '100%', 'stop-color': '#faf8f4', 'stop-opacity': '0.45' }, cytoGrad);
 
     const pat = el('pattern', { id: 'pgMesh', width: 28, height: 14, patternUnits: 'userSpaceOnUse' }, defs);
@@ -628,9 +710,15 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
 
     const marker = el('marker', {
       id: 'arrow', viewBox: '0 0 10 10', refX: 8, refY: 5,
-      markerWidth: 6, markerHeight: 6, orient: 'auto-start-reverse',
+      markerWidth: 6.5, markerHeight: 6.5, orient: 'auto-start-reverse',
     }, defs);
     el('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: '#7f8a99' }, marker);
+
+    const rxnMarker = el('marker', {
+      id: 'rxnArrow', viewBox: '0 0 10 10', refX: 8, refY: 5,
+      markerWidth: 6.5, markerHeight: 6.5, orient: 'auto',
+    }, defs);
+    el('path', { d: 'M 0 1 L 10 5 L 0 9 z', fill: '#8c6223' }, rxnMarker);
 
     // ---- SHARED MEMBRANE & ENVELOPE ANATOMY ----
     const bg = el('g', { class: 'map-anatomy' }, svg);
@@ -638,61 +726,123 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
     // Optional capsule halo on the right half of View 4
     if (pv.id === 'polymers') {
       el('path', {
-        d: 'M 685,78 Q 925,18 1166,78 L 1166,86 L 685,86 Z',
+        d: 'M 685,68 Q 925,14 1166,68 L 1166,76 L 685,76 Z',
         fill: '#f1dff1', opacity: 0.72,
       }, bg);
-      el('text', { x: 925, y: 42, 'text-anchor': 'middle', class: 'layer-tag', fill: '#7b4579' }, bg).textContent = 'SEROTYPE 2 CAPSULAR POLYSACCHARIDE LAYER';
-      // Subtle vertical divider between TA (left) and Capsule (right)
-      el('line', { x1: 660, y1: 78, x2: 660, y2: 536, stroke: '#ddd6c7', 'stroke-width': 1.2, 'stroke-dasharray': '5,5' }, bg);
+      el('text', { x: 925, y: 38, 'text-anchor': 'middle', class: 'layer-tag', fill: '#7b4579' }, bg).textContent = 'SEROTYPE 2 CAPSULAR POLYSACCHARIDE LAYER';
+      el('line', { x1: 660, y1: 68, x2: 660, y2: 552, stroke: '#ddd6c7', 'stroke-width': 1.2, 'stroke-dasharray': '5,5' }, bg);
     }
 
-    el('text', { x: 18, y: 24, class: 'layer-tag' }, bg).textContent = 'EXTRACELLULAR SURFACE';
+    el('text', { x: 18, y: 22, class: 'layer-tag' }, bg).textContent = 'EXTRACELLULAR SURFACE';
 
     // PG wall (with optional septal dip on Divisome view)
     const pgPath = pv.septumDip
-      ? 'M 14,78 L 1166,78 L 1166,192 L 850,192 C 790,192 750,218 615,218 C 480,218 440,192 380,192 L 14,192 Z'
-      : 'M 14,78 L 1166,78 L 1166,192 L 14,192 Z';
+      ? 'M 14,68 L 1166,68 L 1166,184 L 850,184 C 790,184 750,210 615,210 C 480,210 440,184 380,184 L 14,184 Z'
+      : 'M 14,68 L 1166,68 L 1166,184 L 14,184 Z';
     el('path', { d: pgPath, fill: 'url(#pgGrad)', stroke: '#d9c296', 'stroke-width': 1.2 }, bg);
     el('path', { d: pgPath, fill: 'url(#pgMesh)' }, bg);
-    el('text', { x: 18, y: 96, class: 'layer-tag' }, bg).textContent = 'PEPTIDOGLYCAN (PG) CELL WALL';
+    el('text', { x: 18, y: 88, class: 'layer-tag' }, bg).textContent = 'PEPTIDOGLYCAN (PG) CELL WALL';
 
     // Subtle WTA chains above PG
     for (let x = 70; x < 1140; x += 110) {
       if (pv.id === 'polymers' && x > 650) continue;
-      el('path', { d: `M${x},78 q-5,-11 0,-22 q5,-11 0,-22`, fill: 'none', stroke: '#cbb282', 'stroke-width': 1.4, opacity: 0.6 }, bg);
-      el('circle', { cx: x, cy: 34, r: 2.5, fill: '#cbb282', opacity: 0.7 }, bg);
+      el('path', { d: `M${x},68 q-5,-10 0,-20 q5,-10 0,-20`, fill: 'none', stroke: '#cbb282', 'stroke-width': 1.4, opacity: 0.6 }, bg);
+      el('circle', { cx: x, cy: 28, r: 2.5, fill: '#cbb282', opacity: 0.7 }, bg);
+    }
+
+    // Nascent PG glycan strand schematic on Precursors view (shows where flipped Lipid II goes)
+    if (pv.id === 'precursors') {
+      const pgG = el('g', { class: 'nascent-pg' }, bg);
+      const startX = 486;
+      for (let i = 0; i < 8; i++) {
+        const sx = startX + i * 26;
+        const isMur = i % 2 === 1;
+        el('rect', {
+          x: sx, y: 98, width: 16, height: 16, rx: 2.5,
+          fill: isMur ? '#8c5eb0' : '#0072bc',
+          stroke: isMur ? '#553375' : '#004c80',
+          'stroke-width': 1.3,
+        }, pgG);
+        if (i < 7) {
+          el('line', { x1: sx + 16, y1: 106, x2: sx + 26, y2: 106, stroke: '#6c5a3f', 'stroke-width': 1.6 }, pgG);
+        }
+        if (isMur) {
+          // Tiny pentapeptide stem hanging off MurNAc
+          el('line', { x1: sx + 8, y1: 114, x2: sx + 8, y2: 126, stroke: '#8c4119', 'stroke-width': 1.4 }, pgG);
+          el('circle', { cx: sx + 8, cy: 127, r: 2.3, fill: '#c4642d' }, pgG);
+        }
+      }
+      el('text', { x: 586, y: 91, 'text-anchor': 'middle', class: 'subpanel-tag' }, pgG).textContent = 'NASCENT PG GLYCAN STRAND (GlcNAc–MurNAc)';
     }
 
     // Cytoplasm
     const cytoPath = pv.septumDip
-      ? 'M 14,268 L 380,268 C 440,268 480,286 615,286 C 750,286 790,268 850,268 L 1166,268 L 1166,544 L 14,544 Z'
-      : 'M 14,268 L 1166,268 L 1166,544 L 14,544 Z';
+      ? 'M 14,262 L 380,262 C 440,262 480,280 615,280 C 750,280 790,262 850,262 L 1166,262 L 1166,606 L 14,606 Z'
+      : 'M 14,262 L 1166,262 L 1166,606 L 14,606 Z';
     el('path', { d: cytoPath, fill: 'url(#cytoGrad)' }, bg);
-    el('text', { x: 18, y: 534, class: 'layer-tag' }, bg).textContent = 'CYTOPLASM';
+    el('text', { x: 18, y: 602, class: 'layer-tag' }, bg).textContent = 'CYTOPLASM';
 
     // Cytoplasmic membrane lipid bilayer
     const outerM = pv.septumDip
-      ? 'M 14,228 L 380,228 C 440,228 480,246 615,246 C 750,246 790,228 850,228 L 1166,228'
-      : 'M 14,228 L 1166,228';
+      ? 'M 14,220 L 380,220 C 440,220 480,238 615,238 C 750,238 790,220 850,220 L 1166,220'
+      : 'M 14,220 L 1166,220';
     const innerM = pv.septumDip
-      ? 'M 14,268 L 380,268 C 440,268 480,286 615,286 C 750,286 790,268 850,268 L 1166,268'
-      : 'M 14,268 L 1166,268';
+      ? 'M 14,262 L 380,262 C 440,262 480,280 615,280 C 750,280 790,262 850,262 L 1166,262'
+      : 'M 14,262 L 1166,262';
     const bandM = pv.septumDip
-      ? 'M 14,228 L 380,228 C 440,228 480,246 615,246 C 750,246 790,228 850,228 L 1166,228 L 1166,268 L 850,268 C 790,268 750,286 615,286 C 480,286 440,268 380,268 L 14,268 Z'
-      : 'M 14,228 L 1166,228 L 1166,268 L 14,268 Z';
-    el('path', { d: bandM, fill: '#f7e6c4', opacity: 0.88 }, bg);
-    el('path', { d: outerM, fill: 'none', stroke: '#c99c4e', 'stroke-width': 2.4 }, bg);
-    el('path', { d: innerM, fill: 'none', stroke: '#c99c4e', 'stroke-width': 2.4 }, bg);
-    el('text', { x: 18, y: 252, class: 'layer-tag mem-tag' }, bg).textContent = 'MEMBRANE';
+      ? 'M 14,220 L 380,220 C 440,220 480,238 615,238 C 750,238 790,220 850,220 L 1166,220 L 1166,262 L 850,262 C 790,262 750,280 615,280 C 480,280 440,262 380,262 L 14,262 Z'
+      : 'M 14,220 L 1166,220 L 1166,262 L 14,262 Z';
+    el('path', { d: bandM, fill: '#f7e6c4', opacity: 0.9 }, bg);
+    el('path', { d: outerM, fill: 'none', stroke: '#c99c4e', 'stroke-width': 2.5 }, bg);
+    el('path', { d: innerM, fill: 'none', stroke: '#c99c4e', 'stroke-width': 2.5 }, bg);
+    el('text', { x: 18, y: 245, class: 'layer-tag mem-tag' }, bg).textContent = 'MEMBRANE';
 
     // Zone titles
     for (const z of (pv.zones || [])) {
-      el('text', { x: z.x, y: 64, 'text-anchor': 'middle', class: z.cls }, bg).textContent = z.text;
+      el('text', { x: z.x, y: 56, 'text-anchor': 'middle', class: z.cls }, bg).textContent = z.text;
     }
 
-    // Pathway arrows
+    // Optional functional sub-panels (cohesive grouping cards)
+    for (const sp of (pv.subpanels || [])) {
+      el('rect', { x: sp.x, y: sp.y, width: sp.w, height: sp.h, rx: 10, class: 'group-box' }, bg);
+      if (sp.title) {
+        el('text', { x: sp.x + 12, y: sp.y + 15, class: 'subpanel-tag' }, bg).textContent = sp.title;
+      }
+    }
+
+    // Optional subtle recruitment / tether lines
+    for (const [x1, y1, x2, y2] of (pv.tethers || [])) {
+      el('line', { x1, y1, x2, y2, class: 'tether-line' }, bg);
+    }
+
+    // Metabolic substrate -> product reaction paths (Precursors view)
+    for (const r of (pv.rxns || [])) {
+      el('path', {
+        d: r.d,
+        class: r.dashed ? 'rxn-path dashed' : 'rxn-path',
+        'marker-end': 'url(#rxnArrow)',
+      }, bg);
+      if (r.label) {
+        el('text', { x: r.lx, y: r.ly, 'text-anchor': 'middle', class: 'rxn-label' }, bg).textContent = r.label;
+      }
+    }
+
+    // Standard regulatory/pathway arrows
     for (const [x1, y1, x2, y2] of (pv.arrows || [])) {
-      el('line', { x1, y1, x2, y2, stroke: '#7f8a99', 'stroke-width': 1.4, 'marker-end': 'url(#arrow)', opacity: 0.85 }, bg);
+      el('line', { x1, y1, x2, y2, stroke: '#7f8a99', 'stroke-width': 1.6, 'marker-end': 'url(#arrow)', opacity: 0.88 }, bg);
+    }
+
+    // Chemical intermediates / PG precursors (distinct warm metabolite badges)
+    const metabLayer = el('g', { class: 'map-metabolites' }, svg);
+    for (const m of (pv.metabolites || [])) {
+      const w = m.w || Math.max(58, m.label.length * 7.2 + 16);
+      const h = 24;
+      const mg = el('g', { transform: `translate(${m.x},${m.y})` }, metabLayer);
+      el('rect', {
+        x: -w / 2, y: -h / 2, width: w, height: h, rx: 6,
+        class: m.key ? 'metab-pill key' : 'metab-pill',
+      }, mg);
+      el('text', { x: 0, y: 4, 'text-anchor': 'middle', class: 'metab-label' }, mg).textContent = m.label;
     }
 
     // Sub-annotations
@@ -711,11 +861,11 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
       el('rect', {
         x: h.x, y: h.y, width: h.w, height: h.h, rx: 12,
         fill: col.light, 'fill-opacity': h.nested ? '0.45' : '0.35',
-        stroke: col.fill, 'stroke-width': h.nested ? 1.2 : 1.5,
+        stroke: col.fill, 'stroke-width': h.nested ? 1.3 : 1.6,
         'stroke-dasharray': h.nested ? '3,3' : '5,4',
       }, g);
       el('text', {
-        x: h.x + 8, y: h.nested ? h.y + h.h - 6 : h.y + 13,
+        x: h.x + 9, y: h.nested ? h.y + h.h - 7 : h.y + 15,
         class: 'halo-label', fill: col.stroke,
       }, g).textContent = h.label;
 
@@ -746,10 +896,11 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
         tabindex: '0', role: 'button', 'aria-label': `${geneObj.gene} (${geneObj.locus})`,
       }, nodeLayer);
 
-      el('circle', { cx: 0, cy: 0, r: 22, class: 'mol-glow', fill: col.fill }, g);
+      el('circle', { cx: 0, cy: 0, r: 26, class: 'mol-glow', fill: col.fill }, g);
       drawShape(g, spec.shape, col);
       el('text', {
-        x: 0, y: labelOffsetY(spec.shape), 'text-anchor': 'middle',
+        x: 0, y: spec.labelDy != null ? spec.labelDy : labelOffsetY(spec.shape),
+        'text-anchor': 'middle',
         class: spec.shape === 'enzyme' ? 'mol-label inside' : 'mol-label',
       }, g).textContent = geneObj.gene;
 
