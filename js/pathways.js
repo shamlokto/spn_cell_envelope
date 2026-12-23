@@ -27,14 +27,14 @@ export const PATHWAY_GENES = [
 ];
 
 const SNFG = {
-  Glc:    { fill: '#0090BC', label: 'D-Glc',    shape: 'circle' },
-  Gal:    { fill: '#FFD400', label: 'D-Gal',    shape: 'circle' },
-  GlcNAc: { fill: '#0090BC', label: 'D-GlcNAc', shape: 'square' },
-  GalNAc: { fill: '#FFD400', label: 'D-GalNAc', shape: 'square' },
-  GlcA:   { fill: '#0090BC', label: 'D-GlcA',   shape: 'dividedDiamond' },
-  Rha:    { fill: '#00A651', label: 'L-Rha',    shape: 'triangle' },
-  MurNAc: { fill: '#A54399', label: 'MurNAc',   shape: 'pentagon' },
-  AATGal: { fill: '#FFFFFF', label: 'AATGal',   shape: 'flatHex' },
+  Glc:    { fill: '#0090BC', label: 'Glc',    shape: 'circle' },
+  Gal:    { fill: '#FFD400', label: 'Gal',    shape: 'circle' },
+  GlcNAc: { fill: '#0090BC', label: 'GlcNAc', shape: 'square' },
+  GalNAc: { fill: '#FFD400', label: 'GalNAc', shape: 'square' },
+  GlcA:   { fill: '#0090BC', label: 'GlcA',   shape: 'dividedDiamond' },
+  Rha:    { fill: '#00A651', label: 'Rha',    shape: 'triangle' },
+  MurNAc: { fill: '#A54399', label: 'MurNAc', shape: 'flatHex' },
+  AATGal: { fill: '#FFFFFF', label: 'AATGal', shape: 'flatHex', innerText: 'AATGal' },
 };
 
 const ROLE_PALETTE = {
@@ -129,29 +129,23 @@ function drawSnfg(parent, kind, cx, cy, r = 9) {
       el('polygon', { points: `0,${top} ${s},${bot} ${-s},${bot}`, fill: spec.fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }, g);
       break;
     }
-    case 'pentagon': {
-      const pts = [];
-      for (let i = 0; i < 5; i++) {
-        const a = -Math.PI / 2 + (i * 2 * Math.PI) / 5;
-        pts.push(`${(Math.cos(a) * r * 1.12).toFixed(1)},${(Math.sin(a) * r * 1.12).toFixed(1)}`);
-      }
-      el('polygon', { points: pts.join(' '), fill: spec.fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }, g);
-      break;
-    }
     case 'flatHex': {
-      const w = r * 1.85;
-      const h = r * 0.92;
-      const inset = r * 0.48;
+      const hasText = !!spec.innerText;
+      const w = hasText ? r * 2.3 : r * 1.45;
+      const h = hasText ? r * 0.96 : r * 0.85;
+      const inset = r * 0.45;
       const pts = `${-w},${0} ${-w + inset},${-h} ${w - inset},${-h} ${w},0 ${w - inset},${h} ${-w + inset},${h}`;
-      el('polygon', { points: pts, fill: '#FFFFFF', stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }, g);
-      const lbl = textEl(0, 3, 'AATGal', {
-        'text-anchor': 'middle',
-        'font-size': Math.max(7.2, r * 0.78).toFixed(1),
-        'font-weight': '700',
-        'font-family': 'var(--sans, sans-serif)',
-        fill: '#111111',
-      }, g);
-      lbl.setAttribute('class', 'pw-snfg-inner');
+      el('polygon', { points: pts, fill: spec.fill, stroke, 'stroke-width': sw, 'stroke-linejoin': 'round' }, g);
+      if (hasText) {
+        const lbl = textEl(0, 2.8, spec.innerText, {
+          'text-anchor': 'middle',
+          'font-size': Math.max(7.2, r * 0.78).toFixed(1),
+          'font-weight': '700',
+          'font-family': 'var(--sans, sans-serif)',
+          fill: '#111111',
+        }, g);
+        lbl.setAttribute('class', 'pw-snfg-inner');
+      }
       break;
     }
   }
@@ -278,7 +272,7 @@ function drawPgStrand(parent, startX, y, nUnits = 14) {
       drawSnfg(g, 'GlcNAc', x, y, 8.2);
     }
   }
-  textEl(startX + 21, y - 13, 'β1→4', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, g);
+  textEl(startX + 21, y - 13, 'β4', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, g);
   textEl(startX + ((nUnits - 1) * step) / 2 + 125, y + 36, 'NASCENT PG GLYCAN STRAND (MurNAc–GlcNAc) · C6-OH ACCEPTORS', {
     'text-anchor': 'middle',
     class: 'pw-subpanel-tag',
@@ -702,19 +696,19 @@ function drawCapsuleView(svg, byGene, helpers) {
   el('path', { d: 'M 624,124 L 624,82 L 854,82', fill: 'none', stroke: '#532352', 'stroke-width': 1.8 }, layerGlycans);
   textEl(602, 108, 'C6-OH', { 'text-anchor': 'end', class: 'pw-bond-tag', fill: '#7d3a12' }, bg);
   drawSnfg(layerGlycans, 'Glc', 640, matY, 8.5);
-  textEl(666, matY - 6, 'β1→4', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
+  textEl(666, matY - 6, 'β4', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
   drawSnfg(layerGlycans, 'Rha', 694, matY, 9);
-  textEl(722, matY - 6, 'α1→3', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
+  textEl(722, matY - 6, 'α3', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
   drawSnfg(layerGlycans, 'Rha', 750, matY, 9);
-  textEl(778, matY - 6, 'α1→3', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
+  textEl(778, matY - 6, 'α3', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
   drawSnfg(layerGlycans, 'Rha', 806, matY, 9);
   textEl(864, matY + 3, ']n', { class: 'pw-bond-tag' }, bg);
 
   el('line', { x1: 806, y1: 72, x2: 806, y2: 46, stroke: '#532352', 'stroke-width': 1.6 }, layerGlycans);
-  textEl(824, 62, 'α1→2', { 'text-anchor': 'start', class: 'pw-bond-tag' }, bg);
+  textEl(824, 62, 'α2', { 'text-anchor': 'start', class: 'pw-bond-tag' }, bg);
   drawSnfg(layerGlycans, 'Glc', 806, 46, 8.5);
   el('line', { x1: 815, y1: 46, x2: 856, y2: 46, stroke: '#532352', 'stroke-width': 1.6 }, layerGlycans);
-  textEl(836, 39, 'α1→6', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
+  textEl(836, 39, 'α6', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
   drawSnfg(layerGlycans, 'GlcA', 868, 46, 8.5);
 
   // Top-right PG Strand Synthesis Box
@@ -813,21 +807,21 @@ function drawCapsuleView(svg, byGene, helpers) {
   el('line', { x1: 374, y1: cpsY, x2: 398, y2: cpsY, stroke: '#111', 'stroke-width': 1.5 }, layerGlycans);
   drawSnfg(layerGlycans, 'Glc', 407, cpsY, 8.5);
   el('line', { x1: 416, y1: cpsY, x2: 468, y2: cpsY, stroke: '#111', 'stroke-width': 1.5 }, layerGlycans);
-  textEl(442, cpsY - 6, 'β1→4', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
+  textEl(442, cpsY - 6, 'β4', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
   drawSnfg(layerGlycans, 'Rha', 478, cpsY, 9);
   el('line', { x1: 488, y1: cpsY, x2: 540, y2: cpsY, stroke: '#111', 'stroke-width': 1.5 }, layerGlycans);
-  textEl(514, cpsY - 6, 'α1→3', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
+  textEl(514, cpsY - 6, 'α3', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
   drawSnfg(layerGlycans, 'Rha', 550, cpsY, 9);
   el('line', { x1: 560, y1: cpsY, x2: 626, y2: cpsY, stroke: '#111', 'stroke-width': 1.5 }, layerGlycans);
-  textEl(593, cpsY - 6, 'α1→3', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
+  textEl(593, cpsY - 6, 'α3', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
   drawSnfg(layerGlycans, 'Rha', 636, cpsY, 9);
 
   // Branch above terminal Rha (x = 636)
   el('line', { x1: 636, y1: cpsY - 10, x2: 636, y2: cpsY - 38, stroke: '#111', 'stroke-width': 1.5 }, layerGlycans);
-  textEl(654, cpsY - 22, 'α1→2', { 'text-anchor': 'start', class: 'pw-bond-tag' }, bg);
+  textEl(654, cpsY - 22, 'α2', { 'text-anchor': 'start', class: 'pw-bond-tag' }, bg);
   drawSnfg(layerGlycans, 'Glc', 636, cpsY - 46, 8.5);
   el('line', { x1: 645, y1: cpsY - 46, x2: 704, y2: cpsY - 46, stroke: '#111', 'stroke-width': 1.5 }, layerGlycans);
-  textEl(674, cpsY - 53, 'α1→6', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
+  textEl(674, cpsY - 53, 'α6', { 'text-anchor': 'middle', class: 'pw-bond-tag' }, bg);
   drawSnfg(layerGlycans, 'GlcA', 716, cpsY - 46, 8.5);
 
   // Enzyme pills cleanly aligned at y = 458 (Cps2E drop cleanly at x=310, left of title at x=318!)
@@ -927,14 +921,14 @@ function drawCapsuleView(svg, byGene, helpers) {
 // ============================================================================
 function renderSnfgLegend(host) {
   const sugars = [
-    ['Glc',    'D-Glc',    'Blue circle (#0090BC)'],
-    ['Gal',    'D-Gal',    'Yellow circle (#FFD400)'],
-    ['GlcNAc', 'D-GlcNAc', 'Blue square (#0090BC)'],
-    ['GalNAc', 'D-GalNAc', 'Yellow square (#FFD400)'],
-    ['GlcA',   'D-GlcA',   'Blue/white divided diamond'],
-    ['Rha',    'L-Rha',    'Green triangle (#00A651)'],
-    ['MurNAc', 'MurNAc',   'Purple pentagon (#A54399)'],
-    ['AATGal', 'AATGal',   'Flat white hexagon (SNFG custom)'],
+    ['Glc',    'Glc',    'D-Glucose · Blue circle (#0090BC)'],
+    ['Gal',    'Gal',    'D-Galactose · Yellow circle (#FFD400)'],
+    ['GlcNAc', 'GlcNAc', 'N-Acetyl-D-glucosamine · Blue square (#0090BC)'],
+    ['GalNAc', 'GalNAc', 'N-Acetyl-D-galactosamine · Yellow square (#FFD400)'],
+    ['GlcA',   'GlcA',   'D-Glucuronic acid · Blue/white divided diamond'],
+    ['Rha',    'Rha',    'L-Rhamnose · Green triangle (#00A651)'],
+    ['MurNAc', 'MurNAc', 'N-Acetylmuramic acid · Purple flat hexagon (#A54399)'],
+    ['AATGal', 'AATGal', '2-Acetamido-4-amino-2,4,6-trideoxy-D-galactose · White flat hexagon (SNFG unassigned)'],
   ];
   const pills = [
     'Rib-ol-5P', 'PCho', 'D-Ala', 'Und-PP', 'Und-P', 'Glc-DAG', 'Gal-Glc-DAG',
@@ -957,7 +951,7 @@ function renderSnfgLegend(host) {
     const item = document.createElement('span');
     item.className = 'pw-leg-item';
     item.title = title;
-    const svg = el('svg', { width: kind === 'AATGal' ? 44 : 26, height: 24, viewBox: kind === 'AATGal' ? '-22 -12 44 24' : '-13 -12 26 24', 'aria-hidden': 'true' });
+    const svg = el('svg', { width: kind === 'AATGal' ? 48 : (kind === 'MurNAc' ? 32 : 26), height: 24, viewBox: kind === 'AATGal' ? '-24 -12 48 24' : (kind === 'MurNAc' ? '-16 -12 32 24' : '-13 -12 26 24'), 'aria-hidden': 'true' });
     drawSnfg(svg, kind, 0, 0, 8.5);
     const lbl = document.createElement('span');
     lbl.textContent = name;

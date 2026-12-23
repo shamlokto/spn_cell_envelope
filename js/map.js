@@ -918,28 +918,29 @@ export function renderEnvelopeMap(container, DB, { onSelectGene, onSelectComplex
       }
     }
 
-    // Nascent PG glycan strand schematic on Precursors view
+    // Nascent PG glycan strand schematic on Precursors view (SNFG: blue square GlcNAc, purple flat hexagon MurNAc)
     if (pv.id === 'precursors') {
       const pgG = el('g', { class: 'nascent-pg' }, bg);
-      const startX = 486;
+      const startX = 478;
       for (let i = 0; i < 8; i++) {
-        const sx = startX + i * 26;
+        const cx = startX + i * 28;
         const isMur = i % 2 === 1;
-        el('rect', {
-          x: sx, y: 98, width: 16, height: 16, rx: 2.5,
-          fill: isMur ? '#8c5eb0' : '#0072bc',
-          stroke: isMur ? '#553375' : '#004c80',
-          'stroke-width': 1.3,
-        }, pgG);
         if (i < 7) {
-          el('line', { x1: sx + 16, y1: 106, x2: sx + 26, y2: 106, stroke: '#6c5a3f', 'stroke-width': 1.6 }, pgG);
+          el('line', { x1: cx + 8, y1: 106, x2: cx + 20, y2: 106, stroke: '#6c5a3f', 'stroke-width': 1.6 }, pgG);
         }
         if (isMur) {
-          el('line', { x1: sx + 8, y1: 114, x2: sx + 8, y2: 126, stroke: '#8c4119', 'stroke-width': 1.4 }, pgG);
-          el('circle', { cx: sx + 8, cy: 127, r: 2.3, fill: '#c4642d' }, pgG);
+          const pts = `${cx - 11},106 ${cx - 7},99 ${cx + 7},99 ${cx + 11},106 ${cx + 7},113 ${cx - 7},113`;
+          el('polygon', { points: pts, fill: '#A54399', stroke: '#111111', 'stroke-width': 1.3, 'stroke-linejoin': 'round' }, pgG);
+          el('line', { x1: cx, y1: 113, x2: cx, y2: 126, stroke: '#8c4119', 'stroke-width': 1.4 }, pgG);
+          el('circle', { cx, cy: 127, r: 2.3, fill: '#c4642d' }, pgG);
+        } else {
+          el('rect', {
+            x: cx - 7.5, y: 98.5, width: 15, height: 15,
+            fill: '#0090BC', stroke: '#111111', 'stroke-width': 1.3,
+          }, pgG);
         }
       }
-      el('text', { x: 586, y: 91, 'text-anchor': 'middle', class: 'subpanel-tag' }, pgG).textContent = 'NASCENT PG GLYCAN STRAND (GlcNAc–MurNAc)';
+      el('text', { x: 576, y: 91, 'text-anchor': 'middle', class: 'subpanel-tag' }, pgG).textContent = 'NASCENT PG GLYCAN STRAND (GlcNAc–MurNAc)';
     }
 
     // Cytoplasm
